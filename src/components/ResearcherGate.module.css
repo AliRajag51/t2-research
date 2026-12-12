@@ -282,3 +282,16 @@
 @keyframes vialBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @keyframes vialBobDelayed { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
 @keyframes vialBobSlow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+/* ---- phone performance ---------------------------------------------------
+   Fewer moving vials, no per-frame shadow filters, a static glow and a
+   lighter glass blur keep the gate smooth on older iPhones and Androids. */
+@media (max-width: 700px) {
+  .vial:nth-of-type(even) { display: none; }
+  .vial { will-change: auto; }
+  .vial::before { display: none; }
+  .vialImage { filter: none; will-change: auto; }
+  .bob, .bobDelayed, .bobSlow { animation: none; }
+  .glow { animation: none; filter: blur(20px); }
+  .card { backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); background: linear-gradient(180deg, rgb(255 255 255 / 86%) 0%, rgb(255 255 255 / 78%) 100%); }
+}

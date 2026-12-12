@@ -2,30 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Mail, X, ArrowUpRight, Check, Sparkles } from "lucide-react";
+import { Mail, X, ArrowUpRight, Check } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 
 const GATE_KEY = "ascend-researcher-verified-v1";
 const POPUP_KEY = "t2-newsletter-dismissed";
-
-const vials = [
-  {
-    image: "/prod-pngs/ghk.png",
-    position: "left-[4%] top-[12%] z-10 -rotate-16",
-    delay: "0s",
-  },
-  {
-    image: "/prod-pngs/klow.png",
-    position: "left-[29%] top-0 z-20 -rotate-3",
-    delay: "-1.4s",
-  },
-  {
-    image: "/prod-pngs/glow.png",
-    position: "right-[3%] top-[14%] z-30 rotate-14",
-    delay: "-2.8s",
-  },
-];
+const POPUP_DELAY_MS = 5000;
 
 export default function NewsletterPopup() {
   const [isOpen, setIsOpen] = useState(false);
@@ -39,18 +22,42 @@ export default function NewsletterPopup() {
 
   /* Automatic Newsletter Popup */
 
+  /* Shown once per browsing session, 5 seconds after the visitor lands
+     (counted from passing the age gate for first-time visitors). */
   useEffect(() => {
-    const schedulePopup = () => {
-      if (timerRef.current !== null) return;
+    const alreadyShown = () => {
+      try {
+        return sessionStorage.getItem(POPUP_KEY) === "true";
+      } catch {
+        return false;
+      }
+    };
+
+    const openPopup = () => {
+      if (alreadyShown()) return;
+
+      /* If the tab is in the background, wait until the visitor is back. */
+      if (document.visibilityState !== "visible") {
+        document.addEventListener("visibilitychange", openPopup, {
+          once: true,
+        });
+        return;
+      }
 
       try {
-        if (sessionStorage.getItem(POPUP_KEY) === "true") return;
+        sessionStorage.setItem(POPUP_KEY, "true");
       } catch {}
+
+      setIsOpen(true);
+    };
+
+    const schedulePopup = () => {
+      if (timerRef.current !== null || alreadyShown()) return;
 
       timerRef.current = window.setTimeout(() => {
         timerRef.current = null;
-        setIsOpen(true);
-      }, 3000);
+        openPopup();
+      }, POPUP_DELAY_MS);
     };
 
     try {
@@ -63,6 +70,7 @@ export default function NewsletterPopup() {
 
     return () => {
       window.removeEventListener("researcher-gate:accepted", schedulePopup);
+      document.removeEventListener("visibilitychange", openPopup);
 
       if (timerRef.current !== null) {
         clearTimeout(timerRef.current);
@@ -160,7 +168,7 @@ export default function NewsletterPopup() {
     <>
       {isOpen && (
         <div
-          className="fixed inset-0 z-[99999] flex items-center justify-center overflow-y-auto bg-secondary/30 p-3 backdrop-blur-md sm:p-6"
+          className="fixed inset-0 z-[99999] flex items-center justify-center overflow-y-auto bg-secondary/45 p-3 sm:bg-secondary/30 sm:p-6 sm:backdrop-blur-md"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
               closePopup();
