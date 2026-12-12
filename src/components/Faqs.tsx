@@ -160,7 +160,7 @@ export default function FAQ() {
         <div
           data-aos="fade-up"
           data-aos-delay="150"
-          className="mx-auto flex max-w-4xl flex-col gap-4"
+          className="mx-auto flex max-w-3xl flex-col gap-4"
         >
           {faqs.map((faq, index) => (
             <FAQItem

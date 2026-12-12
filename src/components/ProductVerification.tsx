@@ -360,15 +360,20 @@ export default function ProductVerification() {
             }}
           >
             {particle.type === "ball" ? (
-              /* Floating Glass Balls */
-
-              <span
-                className={`block size-full rounded-full border border-white/80 ${
-                  particle.id % 8 === 0
-                    ? "bg-[radial-gradient(circle_at_30%_25%,white_0%,#b9f4ff_25%,var(--color-primary)_65%,var(--color-primary-dark)_100%)]"
-                    : "bg-[radial-gradient(circle_at_30%_25%,white_0%,white_15%,rgba(13,195,234,0.25)_55%,rgba(0,127,156,0.25)_100%)]"
-                } shadow-[inset_0_-2px_5px_rgba(0,127,156,0.12),0_3px_10px_rgba(0,127,156,0.1)]`}
-              />
+              /* Soft Diamond Sparkles */
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className={`size-full ${
+                  particle.id % 3 === 0
+                    ? "text-primary/70"
+                    : particle.id % 3 === 1
+                      ? "text-primary-light/50"
+                      : "text-white"
+                } drop-shadow-[0_0_6px_rgba(13,195,234,0.3)]`}
+              >
+                <path d="M12 0Q13.5 10.5 24 12Q13.5 13.5 12 24Q10.5 13.5 0 12Q10.5 10.5 12 0Z" />
+              </svg>
             ) : particle.type === "sparkle" ? (
               /* Bright Magical Sparkles */
 

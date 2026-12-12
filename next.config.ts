@@ -9,26 +9,26 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   async redirects() {
     return [
-      {
-        source: "/privacy-policy",
-        destination: "/",
-        permanent: false,
-      },
-      {
-        source: "/terms-and-conditions",
-        destination: "/",
-        permanent: false,
-      },
-      {
-        source: "/shipping-policy",
-        destination: "/",
-        permanent: false,
-      },
-      {
-        source: "/refund-returns",
-        destination: "/",
-        permanent: false,
-      },
+      // {
+      //   source: "/privacy-policy",
+      //   destination: "/",
+      //   permanent: false,
+      // },
+      // {
+      //   source: "/terms-and-conditions",
+      //   destination: "/",
+      //   permanent: false,
+      // },
+      // {
+      //   source: "/shipping-policy",
+      //   destination: "/",
+      //   permanent: false,
+      // },
+      // {
+      //   source: "/refund-returns",
+      //   destination: "/",
+      //   permanent: false,
+      // },
       // {
       //   source: "/coa",
       //   destination: "/",
@@ -44,16 +44,16 @@ const config: NextConfig = {
       //   destination: "/",
       //   permanent: false,
       // },
-      {
-        source: "/partner-program",
-        destination: "/",
-        permanent: false,
-      },
-      {
-        source: "/about",
-        destination: "/",
-        permanent: false,
-      },
+      // {
+      //   source: "/partner-program",
+      //   destination: "/",
+      //   permanent: false,
+      // },
+      // {
+      //   source: "/about",
+      //   destination: "/",
+      //   permanent: false,
+      // },
       // {
       //   source: "/faqs",
       //   destination: "/",

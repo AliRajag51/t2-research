@@ -404,12 +404,13 @@ export default function Hero() {
       const vial = vialRefs.current[index];
       const state = states[index];
 
-     if (!vial) return () => undefined;
+      if (!vial) return () => undefined;
 
       let offsetX = 0;
       let offsetY = 0;
 
       const down = (event: PointerEvent) => {
+        if (event.pointerType === "touch") return;
         if (
           !entranceFinished(index) ||
           reducedMotion ||
@@ -631,7 +632,7 @@ export default function Hero() {
             }}
             type="button"
             aria-label={`Move ${product.name} vial`}
-            className={`hanging-vial absolute touch-none border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary ${
+            className={`hanging-vial absolute touch-pan-y border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary ${
               index === 1 ? "z-20" : "z-10"
             }`}
             style={{
@@ -672,6 +673,7 @@ export default function Hero() {
         }
 
         .hanging-vial {
+          touch-action: pan-y;
           cursor: grab;
           will-change: transform;
           transition: none;

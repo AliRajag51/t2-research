@@ -129,7 +129,7 @@ export default function ProductCard({
           href={`/products/${product.slug}`}
           className="block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
-          <h3 className="line-clamp-2 font-heading text-base leading-snug font-semibold text-secondary transition-colors duration-300 hover:text-primary-dark md:text-lg">
+          <h3 className="line-clamp-2 font-heading text-base leading-snug font-bold text-secondary transition-colors duration-300 hover:text-primary-dark md:text-lg">
             {product.name}
           </h3>
         </Link>
@@ -184,20 +184,52 @@ export default function ProductCard({
         </div>
 
         {/* Price and Add to Cart */}
-        <div className="mt-auto pt-2 md:pt-3">
-          {/* Pricing Surface */}
-          <div className="flex flex-wrap items-center">
-            <span className="font-sans text-lg leading-none font-semibold text-secondary tabular-nums sm:text-xl">
-              {hasPrice ? formatPrice(variant.price) : "Price pending"}
-            </span>
+        <div className="mt-auto pt-2">
+          <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+            {/* Pricing */}
+            <div className="flex min-w-0 flex-col gap-1">
+              <span className="font-sans text-lg leading-none font-semibold text-secondary tabular-nums sm:text-xl">
+                {hasPrice ? formatPrice(variant.price) : "Price pending"}
+              </span>
 
-            {hasPrice &&
-              variant.compareAt != null &&
-              Number(variant.compareAt) > Number(variant.price) && (
-                <span className="font-sans text-xs text-muted line-through tabular-nums sm:text-sm">
-                  {formatPrice(variant.compareAt)}
+              {hasPrice &&
+                variant.compareAt != null &&
+                Number(variant.compareAt) > Number(variant.price) && (
+                  <span className="font-sans text-xs text-muted line-through tabular-nums sm:text-sm">
+                    {formatPrice(variant.compareAt)}
+                  </span>
+                )}
+            </div>
+
+            {/* Add to Cart */}
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={!canAdd || adding}
+              aria-label={`Add ${product.name} to cart`}
+              className="btn-primary h-11! w-full shrink-0 gap-2 px-6! py-2.5! text-sm sm:w-auto max-sm:h-10! max-sm:px-4! max-sm:text-xs"
+            >
+              {adding ? (
+                <span className="flex items-center gap-2">
+                  <span
+                    className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
+                    aria-hidden="true"
+                  />
+                  Adding...
                 </span>
+              ) : (
+                <>
+                  <span>
+                    {!inStock
+                      ? "Out of Stock"
+                      : !hasPrice
+                        ? "Unavailable"
+                        : "Add to Cart"}
+                  </span>
+                  <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
+                </>
               )}
+            </button>
           </div>
 
           {error && (
@@ -205,36 +237,6 @@ export default function ProductCard({
               {error}
             </p>
           )}
-
-          {/* Add to Cart — Unchanged */}
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            disabled={!canAdd || adding}
-            aria-label={`Add ${product.name} to cart`}
-            className="btn-primary mt-3 w-full max-sm:h-auto max-sm:px-3 max-sm:py-2.5"
-          >
-            {adding ? (
-              <span className="flex items-center gap-2">
-                <span
-                  className="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
-                  aria-hidden="true"
-                />
-                Adding...
-              </span>
-            ) : (
-              <>
-                <span>
-                  {!inStock
-                    ? "Out of Stock"
-                    : !hasPrice
-                      ? "Unavailable"
-                      : "Add to Cart"}
-                </span>
-                <Plus size={18} strokeWidth={1.8} aria-hidden="true" />
-              </>
-            )}
-          </button>
         </div>
       </div>
     </article>

@@ -122,56 +122,19 @@ export default function Footer() {
   };
   return (
     <footer className="w-full">
-      <div className="relative isolate w-full overflow-hidden border-t border-primary/10 bg-accent-light text-secondary">
-        {/* Light Mesh Gradient */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-20"
-          style={{
-            background: `
-      radial-gradient(
-        ellipse at 15% 0%,
-        color-mix(in srgb, var(--color-primary) 5%, transparent),
-        transparent 55%
-      ),
-      radial-gradient(
-        ellipse at 95% 45%,
-        color-mix(in srgb, var(--color-primary-light) 8%, transparent),
-        transparent 50%
-      ),
-      radial-gradient(
-        ellipse at 35% 100%,
-        color-mix(in srgb, var(--color-primary) 4%, transparent),
-        transparent 60%
-      ),
-      linear-gradient(
-        135deg,
-        color-mix(in srgb, var(--color-accent-light) 40%, white),
-        white 50%,
-        color-mix(in srgb, var(--color-accent) 15%, white)
-      )
-    `,
-          }}
-        />
-
-        {/* Subtle Architectural Texture */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[repeating-linear-gradient(90deg,transparent_0px,transparent_95px,rgba(255,255,255,0.2)_96px,transparent_97px)] opacity-20"
-        />
-
+      <div className="relative isolate w-full overflow-hidden border-t border-white/10 bg-[#0e0e0e] text-white">
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
           {/* =====================================
               BRAND INTRODUCTION
           ===================================== */}
 
-          <header className="flex flex-col justify-between gap-6 border-b border-primary/10 py-8 sm:py-10 lg:flex-row lg:items-center lg:gap-12">
+          <header className="flex flex-col justify-between gap-6 border-b border-white/10 py-8 sm:py-10 lg:flex-row lg:items-center lg:gap-12">
             {/* Newsletter Content */}
             <div className="max-w-xl">
-              <h2 className="font-heading text-[clamp(1.85rem,3.5vw,2.75rem)] font-semibold leading-[1.15] tracking-tight text-secondary">
+              <h2 className="font-heading text-[clamp(1.85rem,3.5vw,2.75rem)] font-semibold leading-[1.15] tracking-tight text-white">
                 Stay Ahead of
                 <br />
-                <span className="bg-linear-to-r from-primary-dark to-primary bg-clip-text text-transparent">
+                <span className="bg-linear-to-r from-primary-light to-primary bg-clip-text text-transparent">
                   Scientific Discovery.
                 </span>
               </h2>
@@ -179,7 +142,7 @@ export default function Footer() {
 
             {/* Newsletter Form */}
             <form onSubmit={handleSubscribe} className="w-full max-w-lg">
-              <div className="flex items-center gap-2 rounded-full border border-primary/20 bg-white/80 p-1.5 pl-5 backdrop-blur-md transition-colors duration-300 focus-within:border-primary">
+              <div className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 p-1.5 pl-5 backdrop-blur-md transition-colors duration-300 focus-within:border-primary">
                 <label htmlFor="footer-newsletter-email" className="sr-only">
                   Email address
                 </label>
@@ -193,7 +156,7 @@ export default function Footer() {
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="Enter your email address"
-                  className="min-w-0 flex-1 bg-transparent font-sans text-sm text-secondary outline-none placeholder:text-muted sm:text-base"
+                  className="min-w-0 flex-1 bg-transparent font-sans text-sm text-white outline-none placeholder:text-white sm:text-base"
                 />
 
                 <button
@@ -212,7 +175,7 @@ export default function Footer() {
               {notice && (
                 <p
                   role="status"
-                  className="mt-2 pl-2 text-sm text-primary-dark"
+                  className="mt-2 pl-2 text-sm text-primary-light"
                 >
                   {notice}
                 </p>
@@ -237,11 +200,11 @@ export default function Footer() {
                   alt="T² Research Labs"
                   width={280}
                   height={91}
-                  className="h-18 w-auto object-contain sm:h-20 lg:h-24"
+                  className="h-18 w-auto object-contain sm:h-20 lg:h-24 brightness-0 invert"
                 />
               </Link>
 
-              <p className="mt-5 max-w-[290px] font-sans text-base leading-[1.8] text-muted">
+              <p className="mt-5 max-w-[290px] font-sans text-base leading-[1.8] text-white">
                 Pursuing scientific discovery through research compounds,
                 transparency, and a commitment to quality.
               </p>
@@ -254,7 +217,7 @@ export default function Footer() {
                 aria-label={`${column.title} footer links`}
                 className="min-w-0"
               >
-                <h3 className="font-heading text-base font-bold tracking-[0.04em] text-secondary">
+                <h3 className="font-heading text-base font-bold tracking-[0.04em] text-white">
                   {column.title}
                 </h3>
 
@@ -263,7 +226,7 @@ export default function Footer() {
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="group relative inline-flex items-center gap-2 font-sans text-base font-medium text-muted transition-colors duration-300 hover:text-primary-dark"
+                        className="group relative inline-flex items-center gap-2 font-sans text-base font-medium text-white transition-colors duration-300 hover:text-primary-light"
                       >
                         <span className="relative">
                           {link.label ??
@@ -271,7 +234,7 @@ export default function Footer() {
 
                           <span
                             aria-hidden="true"
-                            className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-primary-dark transition-transform duration-300 ease-out group-hover:scale-x-100"
+                            className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-primary-light transition-transform duration-300 ease-out group-hover:scale-x-100"
                           />
                         </span>
 
@@ -279,7 +242,7 @@ export default function Footer() {
                           size={15}
                           strokeWidth={1.7}
                           aria-hidden="true"
-                          className="shrink-0 -translate-x-1 text-primary-dark opacity-0 transition-[opacity,transform] duration-300 group-hover:translate-x-0 group-hover:opacity-100 motion-reduce:transform-none"
+                          className="shrink-0 -translate-x-1 text-primary-light opacity-0 transition-[opacity,transform] duration-300 group-hover:translate-x-0 group-hover:opacity-100 motion-reduce:transform-none"
                         />
                       </Link>
                     </li>
@@ -295,30 +258,30 @@ export default function Footer() {
 
           <section
             aria-labelledby="footer-fda-title"
-            className="relative isolate overflow-hidden rounded-2xl border border-white/80 bg-white/45 p-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)] sm:p-5"
+            className="relative isolate overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)] sm:p-5"
           >
             {/* Decorative Shield Overlay */}
             <ShieldAlert
               size={190}
               strokeWidth={0.7}
               aria-hidden="true"
-              className="pointer-events-none absolute -right-8 -bottom-16 -z-10 rotate-12 text-primary/10"
+              className="pointer-events-none absolute -right-8 -bottom-16 -z-10 rotate-12 text-primary/15"
             />
 
             <div className="flex items-start gap-3 sm:gap-4">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-primary/10 bg-white text-primary-dark shadow-sm">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-primary-light shadow-sm">
                 <ShieldAlert size={24} strokeWidth={1.6} aria-hidden="true" />
               </span>
 
               <div className="min-w-0 flex-1">
                 <h3
                   id="footer-fda-title"
-                  className="font-heading text-base font-semibold text-secondary"
+                  className="font-heading text-base font-semibold text-white"
                 >
                   FDA Disclaimer
                 </h3>
 
-                <p className="mt-1.5 font-sans text-sm leading-[1.8] text-muted">
+                <p className="mt-1.5 font-sans text-sm leading-[1.8] text-white">
                   These products and statements have not been evaluated or
                   approved by the United States Food and Drug Administration.
                   Products are intended exclusively for laboratory and in-vitro
@@ -334,7 +297,7 @@ export default function Footer() {
               INFORMATION & BACK TO TOP
           ===================================== */}
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/80 bg-white/60 px-4 py-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)] sm:px-6">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 px-4 py-4 shadow-[0_2px_12px_rgba(0,0,0,0.02)] sm:px-6">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               {[
                 {
@@ -352,12 +315,12 @@ export default function Footer() {
               ].map(({ icon: Icon, label }) => (
                 <span
                   key={label}
-                  className="flex items-center gap-2 font-sans text-sm font-medium text-secondary"
+                  className="flex items-center gap-2 font-sans text-sm font-medium text-white"
                 >
                   <Icon
                     size={19}
                     strokeWidth={1.6}
-                    className="text-primary-dark"
+                    className="text-primary-light"
                     aria-hidden="true"
                   />
 
@@ -369,10 +332,10 @@ export default function Footer() {
             {/* Back to Top */}
             <a
               href="#top"
-              className="group inline-flex items-center gap-3 font-sans text-sm font-semibold text-muted transition-colors hover:text-secondary"
+              className="group inline-flex items-center gap-3 font-sans text-sm font-semibold text-white transition-colors hover:text-white"
             >
               Back to Top
-              <span className="flex size-10 items-center justify-center rounded-full border border-primary/15 bg-white text-secondary shadow-sm transition-colors duration-300 group-hover:border-secondary group-hover:bg-secondary group-hover:text-white">
+              <span className="flex size-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white shadow-sm transition-colors duration-300 group-hover:border-primary group-hover:bg-primary group-hover:text-[#242424]">
                 <ArrowUp
                   size={19}
                   strokeWidth={1.7}
@@ -388,17 +351,17 @@ export default function Footer() {
 
           <section
             aria-labelledby="footer-payment-title"
-            className="flex flex-col justify-between gap-4 border-b border-primary/10 py-6 sm:flex-row sm:items-center"
+            className="flex flex-col justify-between gap-4 border-b border-white/10 py-6 sm:flex-row sm:items-center"
           >
             <div>
               <h3
                 id="footer-payment-title"
-                className="font-heading text-base font-semibold text-secondary"
+                className="font-heading text-base font-semibold text-white"
               >
                 Payment Methods
               </h3>
 
-              <p className="mt-1 font-sans text-sm text-muted">
+              <p className="mt-1 font-sans text-sm text-white">
                 Available payment options are displayed at checkout.
               </p>
             </div>
@@ -411,12 +374,12 @@ export default function Footer() {
           ===================================== */}
 
           <div className="flex flex-col items-center justify-between gap-3 py-5 text-center sm:flex-row sm:text-left">
-            <p className="font-sans text-sm text-muted">
+            <p className="font-sans text-sm text-white">
               © {new Date().getFullYear()} T² Research Labs. All rights
               reserved.
             </p>
 
-            <p className="font-sans text-sm text-muted">
+            <p className="font-sans text-sm text-white">
               Products intended for laboratory research use only.
             </p>
           </div>

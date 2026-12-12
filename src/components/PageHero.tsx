@@ -12,53 +12,85 @@ export default function PageHero({
   breadcrumb?: string;
 }) {
   return (
-    <header className="relative isolate w-full overflow-hidden border-b border-primary/10 bg-linear-to-r from-primary/10 via-primary/5 to-primary/20">
-      {/* Soft Refracted Glass Pattern */}
+    <header className="relative isolate w-full overflow-hidden border-b border-primary/20 bg-linear-to-r from-[#008ba8] via-primary to-primary-light">
+      {/* Premium Gradient Lighting */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[repeating-linear-gradient(90deg,rgba(13,195,234,0.12)_0px,rgba(13,195,234,0.05)_5px,transparent_15px,rgba(255,255,255,0.35)_30px,rgba(255,255,255,0.15)_38px)] mask-[linear-gradient(to_right,transparent_15%,black_100%)]"
+        className="pointer-events-none absolute inset-0 -z-20"
+        style={{
+          background: `
+            radial-gradient(
+              ellipse at 85% 0%,
+              rgba(255,255,255,0.28),
+              transparent 55%
+            ),
+            radial-gradient(
+              ellipse at 65% 120%,
+              rgba(255,255,255,0.15),
+              transparent 60%
+            ),
+            linear-gradient(
+              110deg,
+              rgba(0,90,115,0.12),
+              transparent 65%
+            )
+          `,
+        }}
       />
 
-      {/* Soft Vertical Gradient */}
+      {/* Premium Refracted Glass */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-primary/5 to-white/20"
+        className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-[55%]"
+        style={{
+          background: `
+            repeating-linear-gradient(
+              90deg,
+              rgba(255,255,255,0.02) 0px,
+              rgba(255,255,255,0.18) 3px,
+              rgba(255,255,255,0.06) 15px,
+              transparent 30px,
+              rgba(0,127,156,0.06) 48px
+            )
+          `,
+          maskImage: "linear-gradient(to right, transparent, black)",
+        }}
       />
 
       {/* Page Content */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-6 pb-8 sm:px-6 sm:pt-8 sm:pb-10 lg:px-8 lg:pb-12">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 sm:py-9 lg:px-0 lg:py-10">
         {/* Breadcrumb */}
         {breadcrumb && (
           <nav
             aria-label="Breadcrumb"
-            className="mb-4 flex items-center gap-2 font-sans text-xs font-medium text-muted sm:text-sm"
+            className="mb-4 flex items-center gap-2 font-sans text-xs font-medium text-white/85 sm:text-sm"
           >
             <Link
               href="/"
-              className="transition-colors duration-300 hover:text-primary-dark"
+              className="transition-colors duration-300 hover:text-white"
             >
               Home
             </Link>
 
-            <span aria-hidden="true" className="text-primary-dark/40">
+            <span aria-hidden="true" className="text-white/50">
               /
             </span>
 
-            <span aria-current="page" className="font-medium text-primary-dark">
+            <span aria-current="page" className="font-semibold text-white">
               {breadcrumb}
             </span>
           </nav>
         )}
 
         {/* Page Heading */}
-        <h1 className="max-w-[850px] font-heading text-[clamp(2rem,4vw,3.25rem)] font-bold leading-[1.1] tracking-[-0.04em] text-secondary">
+        <h1 className="max-w-[850px] font-heading text-[clamp(2rem,4vw,3.25rem)] font-bold leading-[1.1] tracking-[-0.04em] text-white">
           {title}{" "}
-          {highlight && <span className="text-primary">{highlight}</span>}
+          {highlight && <span className="text-[#c9f8ff]">{highlight}</span>}
         </h1>
 
         {/* Description */}
         {description && (
-          <p className="mt-3 max-w-xl font-sans text-sm leading-relaxed text-muted sm:text-base">
+          <p className="mt-3 max-w-xl font-sans text-sm leading-relaxed text-white/95 sm:text-base">
             {description}
           </p>
         )}

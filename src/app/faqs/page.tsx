@@ -151,19 +151,19 @@ export default function FAQsPage() {
           {/* Topic Navigation */}
           <nav
             aria-label="FAQ topics"
-            className="flex flex-wrap gap-2 border-b border-border pb-5 sm:gap-3"
+            className="flex flex-wrap items-center justify-center gap-2.5 border-b border-border pb-6 sm:gap-3"
           >
             {groups.map(({ id, title, icon: Icon }) => (
               <a
                 key={id}
                 href={`#${id}`}
-                className="group inline-flex items-center gap-2 rounded-full border border-primary/15 bg-accent-light px-4 py-2.5 font-sans text-sm font-medium text-secondary transition-colors duration-300 hover:border-primary/40 hover:bg-primary/10 hover:text-primary-dark"
+                className="group inline-flex items-center justify-center gap-2.5 rounded-full border border-primary/25 bg-accent-light px-5 py-3 font-sans text-sm font-semibold text-secondary transition-all duration-300 hover:border-primary hover:bg-primary-dark hover:text-white sm:px-6 sm:text-[15px]"
               >
                 <Icon
-                  size={17}
-                  strokeWidth={1.7}
+                  size={19}
+                  strokeWidth={1.8}
                   aria-hidden="true"
-                  className="text-primary-dark"
+                  className="shrink-0 text-primary-dark transition-colors duration-300 group-hover:text-white"
                 />
 
                 {title}

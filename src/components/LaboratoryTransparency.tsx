@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Marquee from "react-fast-marquee";
-import { ArrowUpRight, FileCheck2, QrCode, FlaskConical } from "lucide-react";
+import { ArrowUpRight, FileCheck2, QrCode } from "lucide-react";
 
 import { products } from "@/data/products";
 
@@ -83,8 +83,7 @@ function ReportCard({ report, index }: { report: Report; index: number }) {
   return (
     <article className="group relative isolate mx-2 flex h-full w-[250px] shrink-0 flex-col overflow-hidden rounded-2xl border border-primary/15 bg-linear-to-br from-white via-white to-accent-light/80 p-4 shadow-[0_3px_12px_rgba(0,127,156,0.04)] transition-colors duration-500 hover:border-primary/40 sm:mx-2.5 sm:w-[290px] sm:p-5">
       {/* Report Header */}
-      <div className="flex items-center justify-between gap-3 mb-2">
-        {/* Product Information */}
+      <div className="mb-2 flex items-center justify-between gap-3">
         <h3
           title={report.name}
           className="truncate font-heading text-xl font-bold leading-tight tracking-tight text-secondary"
@@ -104,7 +103,6 @@ function ReportCard({ report, index }: { report: Report; index: number }) {
       <dl className="mt-3 divide-y divide-border font-sans text-xs sm:text-sm">
         <div className="flex items-center justify-between gap-2 py-2">
           <dt className="text-muted">Report Type</dt>
-
           <dd className="font-semibold text-secondary">COA</dd>
         </div>
       </dl>
@@ -159,19 +157,39 @@ export default function LaboratoryTransparency() {
   return (
     <section
       aria-labelledby="laboratory-heading"
-      className="relative isolate overflow-hidden bg-linear-to-br from-accent-light via-white to-primary/10 px-4 py-12 sm:px-6 md:py-16 lg:px-8"
+      className="relative isolate overflow-hidden bg-linear-to-br from-primary-dark via-primary to-primary-dark px-4 py-12 sm:px-6 md:py-16 lg:px-8"
     >
+      {/* Premium Gradient Lighting */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+        style={{
+          background: `
+            radial-gradient(
+              ellipse at 10% 0%,
+              rgba(255,255,255,0.15),
+              transparent 50%
+            ),
+            radial-gradient(
+              ellipse at 90% 100%,
+              rgba(0,0,0,0.15),
+              transparent 55%
+            )
+          `,
+        }}
+      />
+
       <div className="mx-auto max-w-7xl">
         {/* Section Header */}
         <header
           data-aos="fade-up"
           className="mx-auto mb-8 max-w-3xl text-center sm:mb-10"
         >
-          <h2 id="laboratory-heading" className="section-heading">
-            Science Behind <span className="text-primary">Every Vial.</span>
+          <h2 id="laboratory-heading" className="section-heading text-white!">
+            Science Behind <span className="text-white/90">Every Vial.</span>
           </h2>
 
-          <p className="mx-auto mt-3 max-w-xl font-sans text-md leading-relaxed text-muted md:text-xl">
+          <p className="mx-auto mt-3 max-w-xl font-sans text-md leading-relaxed text-white/90 md:text-xl">
             Explore our compounds and their laboratory documentation.
           </p>
         </header>
@@ -242,11 +260,19 @@ export default function LaboratoryTransparency() {
         {/* Bottom CTA */}
         <div
           data-aos="fade-up"
-          className="mt-6 flex flex-col items-center text-center "
+          className="mt-8 flex flex-col items-center text-center"
         >
-          <Link href="/coa" className="btn-primary">
+          <Link
+            href="/coa"
+            className="group inline-flex h-13 items-center justify-center gap-3 rounded-full border border-white bg-white px-7 font-sans text-sm font-semibold text-primary-dark transition-colors duration-300 hover:bg-accent-light"
+          >
             Explore COA Library
-            <ArrowUpRight size={19} strokeWidth={1.7} aria-hidden="true" />
+            <ArrowUpRight
+              size={19}
+              strokeWidth={1.7}
+              aria-hidden="true"
+              className="transition-transform duration-300 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5"
+            />
           </Link>
         </div>
       </div>

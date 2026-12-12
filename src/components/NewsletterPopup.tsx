@@ -204,7 +204,7 @@ export default function NewsletterPopup() {
 
       {isOpen && (
         <div
-          className="fixed inset-0 z-[99999] flex items-center justify-center overflow-y-auto bg-secondary/40 p-3 backdrop-blur-md sm:p-6"
+          className="fixed inset-0 z-[99999] flex items-center justify-center overflow-y-auto bg-secondary/30 p-3 backdrop-blur-md sm:p-6"
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
               closePopup();
@@ -217,7 +217,7 @@ export default function NewsletterPopup() {
             aria-modal="true"
             aria-labelledby="newsletter-heading"
             aria-describedby="newsletter-description"
-            className="newsletter-popup relative my-auto max-h-[calc(100dvh-24px)] w-full max-w-[820px] overflow-y-auto rounded-3xl border border-white/80 bg-white shadow-[0_20px_80px_rgba(0,0,0,0.15)] md:max-h-[calc(100dvh-48px)]"
+            className="newsletter-popup relative my-auto max-h-[calc(100dvh-24px)] w-full max-w-[760px] overflow-y-auto rounded-3xl border border-white/80 bg-white shadow-[0_20px_80px_rgba(0,0,0,0.15)] md:max-h-[calc(100dvh-48px)]"
           >
             {/* Close Button */}
 
@@ -235,129 +235,62 @@ export default function NewsletterPopup() {
               />
             </button>
 
-            <div className="grid md:grid-cols-[0.88fr_1.12fr]">
-              {/* ==========================================
-                  LEFT — GLASS PRODUCT SHOWCASE
-              ========================================== */}
-
-              <figure className="relative isolate flex min-h-[200px] flex-col overflow-hidden bg-linear-to-br from-primary/15 via-accent-light to-primary/40 sm:min-h-[250px] md:min-h-[470px]">
-                {/* Balanced Cyan Background */}
-
+            <div className="grid md:grid-cols-[0.8fr_1.2fr]">
+              {/* Single product showcase */}
+              <figure className="relative isolate flex min-h-[160px] items-center overflow-hidden bg-accent-light px-5 sm:px-8 md:min-h-[440px] md:flex-col md:items-start md:p-7">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,var(--color-primary)_0%,transparent_65%)] opacity-20"
+                  className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_70%_55%,white_0%,transparent_70%)]"
                 />
-
-                {/* Glass Ridges */}
-
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 -z-10 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.3)_0px,rgba(255,255,255,0.08)_8px,transparent_20px,rgba(255,255,255,0.25)_36px)]"
-                />
-
-                {/* Moving Reflection */}
-
-                <div
-                  aria-hidden="true"
-                  className="newsletter-reflection pointer-events-none absolute -top-1/2 left-1/4 h-[200%] w-[30%] rotate-35 bg-linear-to-r from-transparent via-white/50 to-transparent"
-                />
-
-                {/* Orbital Rings */}
-
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/70"
+                  className="pointer-events-none absolute right-[8%] top-1/2 -z-10 aspect-square w-[42%] -translate-y-1/2 rounded-full border border-primary/10 md:right-auto md:left-1/2 md:w-[85%] md:-translate-x-1/2"
                 >
-                  <div className="absolute inset-[10%] rounded-full border border-white/60" />
-
-                  <div className="absolute inset-[20%] rounded-full border border-dashed border-primary/20" />
+                  <div className="absolute inset-[12%] rounded-full border border-white" />
                 </div>
-
-                {/* Brand Logo */}
-
                 <Image
                   src="/assets-t/t2-logo.png"
                   alt="T² Research Labs"
                   width={200}
                   height={65}
-                  className="relative z-30 mt-4 ml-5 h-10 w-auto object-contain object-left sm:mt-6 sm:ml-6 md:h-13"
+                  className="relative z-10 h-10 w-auto max-w-[45%] object-contain object-left md:h-12 md:max-w-none"
                 />
-
-                {/* Floating Products */}
-
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-3 top-12 bottom-0 sm:inset-x-8 sm:top-14 md:inset-x-0 md:top-[20%] md:bottom-[13%]"
-                >
-                  {vials.map((vial) => (
-                    <div
-                      key={vial.image}
-                      className={`absolute h-[95%] w-[44%] ${vial.position}`}
-                    >
-                      <div
-                        className="newsletter-vial relative size-full"
-                        style={{
-                          animationDelay: vial.delay,
-                        }}
-                      >
-                        <Image
-                          src={vial.image}
-                          alt=""
-                          fill
-                          sizes="(max-width: 768px) 160px, 190px"
-                          className="object-contain drop-shadow-[0_12px_14px_rgba(0,70,90,0.15)]"
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Bottom Brand Caption */}
-
-                <figcaption className="relative z-20 mt-auto hidden px-6 pb-6 text-center md:block">
-                  <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/40 px-4 py-2 text-xs font-semibold tracking-wide text-primary-dark backdrop-blur-md">
-                    <Sparkles size={15} aria-hidden="true" />
-                    Evidence. Integrity. Innovation.
+                <div className="pointer-events-none absolute inset-y-3 right-10 w-[43%] md:inset-x-8 md:top-[19%] md:bottom-[12%] md:w-auto">
+                  <div className="newsletter-vial relative size-full">
+                    <Image
+                      src="/prod-pngs/ghk.png"
+                      alt="T2 Research Labs GHK-CU research vial"
+                      fill
+                      sizes="(max-width: 767px) 130px, 260px"
+                      className="object-contain drop-shadow-[0_18px_20px_rgba(0,70,90,0.13)]"
+                    />
                   </div>
+                </div>
+                <figcaption className="mt-auto hidden w-full text-center text-xs font-medium tracking-[0.12em] text-primary-dark md:block">
+                  Evidence. Integrity. Innovation.
                 </figcaption>
               </figure>
 
-              {/* ==========================================
-                  RIGHT — NEWSLETTER CONTENT
-              ========================================== */}
-
-              <div className="relative flex flex-col justify-center bg-linear-to-br from-white via-white to-accent-light/60 px-5 py-6 sm:px-8 sm:py-8 md:px-9 md:py-12">
-                {/* Newsletter Icon */}
-
-                <span className="mb-4 flex size-11 items-center justify-center rounded-2xl border border-primary/15 bg-linear-to-br from-primary/15 to-primary/5 text-primary-dark">
-                  <Mail size={23} strokeWidth={1.7} />
-                </span>
-
-                {/* Heading */}
-
+              {/* Newsletter content */}
+              <div className="relative flex flex-col justify-center bg-white px-5 py-6 sm:px-8 sm:py-8 md:px-10 md:py-10">
                 <h2
                   id="newsletter-heading"
-                  className="font-heading text-[clamp(1.85rem,4vw,2.65rem)] font-bold leading-[1.1] tracking-[-0.04em] text-secondary"
+                  className="font-heading text-[clamp(1.85rem,4vw,2.65rem)] font-bold leading-[1.08] tracking-[-0.045em] text-secondary"
                 >
-                  Stay Curious.
-                  <span className="block bg-linear-to-r from-primary-dark to-primary bg-clip-text text-transparent">
-                    Stay Connected.
-                  </span>
+                  Stay ahead of{" "}
+                  <span className="block text-primary">what’s next.</span>
                 </h2>
-
-                {/* Description */}
-
                 <p
                   id="newsletter-description"
                   className="mt-3 max-w-sm font-sans text-sm leading-relaxed text-muted sm:text-base"
                 >
-                  New compounds, research updates and exclusive offers.
-                  Delivered straight to your inbox.
+                  New compounds, research updates and exclusive offers, straight
+                  to your inbox.
                 </p>
 
                 {/* Newsletter Form */}
 
-                <form onSubmit={handleSubscribe} className="mt-6">
+                <form onSubmit={handleSubscribe} className="mt-5">
                   {/* Email Address */}
 
                   <label

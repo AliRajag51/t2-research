@@ -151,7 +151,7 @@ export default function ButtonHoverEffect() {
           font-weight: 600;
 
           border: none;
-          color: var(--color-secondary);
+          color: white;
 
           background: linear-gradient(
             165deg,

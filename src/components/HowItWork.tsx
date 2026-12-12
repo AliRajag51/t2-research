@@ -1,32 +1,38 @@
 "use client";
 
-import Script from "next/script";
+import {
+  ShoppingCart,
+  CircleCheck,
+  PackageCheck,
+  Truck,
+  MapPin,
+} from "lucide-react";
 
 const steps = [
   {
     title: "Place Your Order",
     description: "Choose your compounds and complete checkout.",
-    icon: "/icons/order.json",
+    icon: ShoppingCart,
   },
   {
     title: "Order Confirmed",
     description: "Your order is reviewed and prepared for processing.",
-    icon: "/icons/verified.json",
+    icon: CircleCheck,
   },
   {
     title: "Secure Packaging",
     description: "Each product is carefully packed for safe transit.",
-    icon: "/icons/package.json",
+    icon: PackageCheck,
   },
   {
     title: "Ready to Ship",
     description: "Your package is handed to the delivery carrier.",
-    icon: "/icons/truck.json",
+    icon: Truck,
   },
   {
     title: "Track & Receive",
     description: "Follow your shipment with available tracking details.",
-    icon: "/icons/location.json",
+    icon: MapPin,
   },
 ];
 
@@ -37,11 +43,6 @@ export default function HowItWork() {
       aria-labelledby="how-it-works-heading"
       className="relative isolate overflow-hidden px-4 py-12 sm:px-6 md:py-16 lg:px-8"
     >
-      <Script
-        src="https://cdn.lordicon.com/lordicon.js"
-        strategy="lazyOnload"
-      />
-
       <div className="mx-auto max-w-7xl">
         {/* Section Header */}
         <header className="mx-auto mb-10 max-w-3xl text-center">
@@ -64,52 +65,32 @@ export default function HowItWork() {
 
         {/* Process Cards */}
         <ol className="grid grid-cols-2 items-stretch gap-3 sm:gap-4 lg:grid-cols-5">
-          {steps.map((step, index) => (
+          {steps.map(({ title, description, icon: Icon }, index) => (
             <li
-              key={step.title}
+              key={title}
               data-aos="fade-up"
               data-aos-delay={index * 70}
               className="h-full min-w-0 last:col-span-2 lg:last:col-span-1"
             >
               <article className="journey-card group relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-[20px] border p-4 sm:p-5">
-                {/* Background Icon Overlay */}
-                <div
-                  aria-hidden="true"
-                  className="journey-overlay pointer-events-none absolute -right-8 -bottom-10 -z-10"
-                >
-                  <lord-icon
-                    src={step.icon}
-                    colors="primary:#009fbd,secondary:#0dc3ea"
-                    style={{
-                      width: "170px",
-                      height: "170px",
-                    }}
-                  />
-                </div>
-
-                {/* Main Icon */}
+                {/* Lucide Icon */}
                 <div className="journey-icon relative flex size-[72px] shrink-0 items-center justify-center rounded-2xl border border-[#bcebf3] bg-white/90">
-                  <lord-icon
-                    src={step.icon}
-                    trigger="loop"
-                    delay="2000"
-                    colors="primary:#009fbd,secondary:#0dc3ea"
+                  <Icon
+                    size={34}
+                    strokeWidth={1.5}
+                    className="text-primary-dark"
                     aria-hidden="true"
-                    style={{
-                      width: "58px",
-                      height: "58px",
-                    }}
                   />
                 </div>
 
                 {/* Card Content */}
                 <div className="relative mt-5 flex flex-1 flex-col">
                   <h3 className="font-heading text-base leading-snug font-semibold text-secondary sm:text-lg">
-                    {step.title}
+                    {title}
                   </h3>
 
                   <p className="mt-2 font-sans text-sm leading-relaxed text-muted sm:text-[15px]">
-                    {step.description}
+                    {description}
                   </p>
                 </div>
               </article>
@@ -139,8 +120,6 @@ export default function HowItWork() {
             box-shadow 0.5s ease;
         }
 
-        /* Smooth background reveal */
-
         .journey-card::before {
           content: "";
           position: absolute;
@@ -159,26 +138,6 @@ export default function HowItWork() {
           transition: opacity 0.65s ease-in-out;
         }
 
-        /* Decorative background icon */
-
-        .journey-overlay {
-          opacity: 0.12;
-          transform: translate3d(0, 0, 0) rotate(-15deg);
-
-          transition:
-            transform 0.85s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-            opacity 0.65s ease;
-        }
-
-        @media (hover: hover) {
-          .journey-card:hover .journey-overlay {
-            opacity: 0.2;
-            transform: translate3d(-8px, -6px, 0) rotate(-5deg);
-          }
-        }
-
-        /* Main icon surface */
-
         .journey-icon {
           box-shadow:
             inset 0 1px 3px rgb(255 255 255 / 90%),
@@ -188,8 +147,6 @@ export default function HowItWork() {
             transform 0.65s cubic-bezier(0.25, 0.46, 0.45, 0.94),
             border-color 0.5s ease;
         }
-
-        /* Hover effects */
 
         @media (hover: hover) {
           .journey-card:hover {
@@ -204,11 +161,6 @@ export default function HowItWork() {
             opacity: 1;
           }
 
-          .journey-card:hover .journey-overlay {
-            opacity: 0.35;
-            transform: translate3d(-14px, -10px, 0) rotate(-5deg);
-          }
-
           .journey-card:hover .journey-icon {
             border-color: #80d4e5;
             transform: translate3d(0, -4px, 0);
@@ -218,13 +170,11 @@ export default function HowItWork() {
         @media (prefers-reduced-motion: reduce) {
           .journey-card,
           .journey-card::before,
-          .journey-icon,
-          .journey-overlay {
+          .journey-icon {
             transition: none;
           }
 
-          .journey-card:hover .journey-icon,
-          .journey-card:hover .journey-overlay {
+          .journey-card:hover .journey-icon {
             transform: none;
           }
         }

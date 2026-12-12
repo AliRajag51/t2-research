@@ -3,11 +3,29 @@
 import { Truck, Check, PackageCheck } from "lucide-react";
 import { CART_SETTINGS, formatCartMoney, useCart } from "@/context/CartContext";
 
-export default function FreeShippingProgress({ compact = false }) {
-  const { remaining, freeShippingProgress, qualifiesForFreeShipping } =
-    useCart();
+export default function FreeShippingProgress({
+  compact = false,
+  additionalAmount = 0,
+}: {
+  compact?: boolean;
+  additionalAmount?: number;
+}) {
+  const {
+    remaining: cartRemaining,
+    freeShippingProgress,
+    qualifiesForFreeShipping: cartQualifies,
+  } = useCart();
 
-  const progress = Math.max(0, Math.min(100, freeShippingProgress));
+  const threshold = CART_SETTINGS.freeShippingThreshold;
+
+  const remaining = Math.max(0, cartRemaining - additionalAmount);
+
+  const qualifiesForFreeShipping = cartQualifies || remaining === 0;
+
+  const progress = Math.max(
+    0,
+    Math.min(100, freeShippingProgress + (additionalAmount / threshold) * 100)
+  );
 
   return (
     <div

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import Marquee from "react-fast-marquee";
-import { FlaskConical } from "lucide-react";
+import { FlaskConical } from "lucide-react";import { ShoppingBag } from "lucide-react";
 
 import { products } from "@/data/products";
 import type { Product } from "@/data/products";
@@ -26,7 +26,6 @@ function ShowcaseCard({ product }: { product: Product }) {
   const { addItem, openCart } = useCart();
 
   const variants = product.variants || [];
-
   const variant = variants[product.defaultVariant ?? 0] || variants[0];
 
   const price = variant?.price ?? product.price;
@@ -54,75 +53,78 @@ function ShowcaseCard({ product }: { product: Product }) {
         onClick={handleAddToCart}
         disabled={isUnavailable}
         aria-label={`Add ${product.name} to cart`}
-        className="group block h-full w-full min-w-0 rounded-2xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
+        className="group flex h-full w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-primary/15 bg-white text-left transition-colors duration-300 hover:border-primary/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <span className="relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-white p-2 transition-[border-color,box-shadow] duration-500 ease-out group-hover:border-primary/40 group-hover:shadow-[0_6px_24px_rgba(0,0,0,0.06)] sm:p-2.5">
-          {/* Product Image */}
-          <span className="relative block aspect-square overflow-hidden rounded-xl bg-surface">
-            {product.image ? (
-              <Image
-                src={product.image}
-                alt={product.name}
-                fill
-                sizes="(max-width: 640px) 190px, (max-width: 1024px) 230px, 285px"
-                className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-105"
+        {/* Catalog Header */}
+        <span className="flex w-full items-center gap-2 border-b border-primary/10 px-3 py-2.5 sm:px-4">
+          <FlaskConical
+            size={14}
+            strokeWidth={1.6}
+            className="shrink-0 text-primary-dark"
+          />
+
+          <span className="truncate font-sans text-[10px] font-medium tracking-wide text-muted sm:text-xs">
+            {product.category || "Research Peptides"}
+          </span>
+        </span>
+
+        {/* Product Showcase */}
+        <span className="relative block aspect-square w-full overflow-hidden bg-accent-light/40">
+          {product.image ? (
+            <Image
+              src={product.image}
+              alt={product.name}
+              fill
+              sizes="(max-width: 640px) 190px, (max-width: 1024px) 230px, 285px"
+              className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-105"
+            />
+          ) : (
+            <span className="flex size-full items-center justify-center">
+              <FlaskConical
+                size={48}
+                strokeWidth={1.2}
+                className="text-primary/40"
+                aria-hidden="true"
               />
+            </span>
+          )}
+        </span>
+
+        {/* Product Name */}
+        <span className="flex w-full flex-1 items-center border-t border-primary/10 px-3 py-3 sm:px-4 sm:py-4">
+          <span className="line-clamp-2 font-heading text-base font-semibold leading-snug tracking-tight text-secondary transition-colors group-hover:text-primary-dark sm:text-lg lg:text-xl">
+            {product.name}
+          </span>
+        </span>
+
+        {/* Integrated Purchase Section */}
+        <span className="mt-auto flex w-full items-stretch border-t border-primary/15 bg-accent-light/50">
+          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 px-3 py-3 sm:px-4 sm:py-4">
+            {formatPrice(price) ? (
+              <>
+                <span className="font-sans text-lg font-semibold leading-none tracking-tight text-secondary tabular-nums sm:text-xl">
+                  {formatPrice(price)}
+                </span>
+
+                {hasDiscount && (
+                  <span className="font-sans text-xs text-muted line-through tabular-nums">
+                    {formatPrice(compareAt)}
+                  </span>
+                )}
+              </>
             ) : (
-              <span className="flex size-full items-center justify-center">
-                <FlaskConical
-                  size={48}
-                  strokeWidth={1.2}
-                  className="text-primary/40"
-                  aria-hidden="true"
-                />
+              <span className="text-xs font-medium text-muted">
+                View pricing
               </span>
             )}
-
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-black/5 ring-inset"
-            />
           </span>
 
-          {/* Product Information */}
-          <span className="flex flex-1 flex-col px-1.5 pt-3 pb-1.5 sm:px-2.5 sm:pt-4 sm:pb-2">
-            {/* Category */}
-            <span className="flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className="size-1.5 shrink-0 rounded-full bg-primary"
-              />
-
-              <span className="font-sans text-xs font-medium text-muted sm:text-sm">
-                {product.category || "Research Peptides"}
-              </span>
-            </span>
-
-            {/* Product Name */}
-            <span className="mt-1.5 line-clamp-2 font-heading text-base font-semibold leading-snug text-secondary transition-colors duration-300 group-hover:text-primary-dark md:text-lg">
-              {product.name}
-            </span>
-
-            {/* Price */}
-            <span className="mt-auto flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 pt-1.5">
-              {formatPrice(price) ? (
-                <>
-                  <span className="font-sans text-lg font-semibold tracking-tight text-secondary tabular-nums sm:text-xl">
-                    {formatPrice(price)}
-                  </span>
-
-                  {hasDiscount && (
-                    <span className="font-sans text-xs font-medium text-muted line-through tabular-nums sm:text-sm">
-                      {formatPrice(compareAt)}
-                    </span>
-                  )}
-                </>
-              ) : (
-                <span className="text-sm font-medium text-muted">
-                  View pricing
-                </span>
-              )}
-            </span>
+          {/* Cart Action */}
+          <span
+            aria-hidden="true"
+            className="flex w-12 shrink-0 items-center justify-center border-l border-primary/15 bg-primary/10 text-primary-dark transition-colors duration-300 group-hover:bg-primary-dark group-hover:text-white sm:w-14"
+          >
+            <ShoppingBag size={20} strokeWidth={1.6} />
           </span>
         </span>
       </button>

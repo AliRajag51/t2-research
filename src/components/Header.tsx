@@ -14,6 +14,7 @@ import {
   ShoppingBasket,
 } from "lucide-react";
 import { Gift, ArrowRight, Sparkles } from "lucide-react";
+import { Snowflake, Diamond } from "lucide-react";
 
 import { useCart } from "@/context/CartContext";
 import HeaderSearch from "./HeaderSearch";
@@ -33,48 +34,63 @@ function AnnouncementBar() {
     { quantity: "Buy 10+", discount: "20%" },
   ];
 
+  const particles = Array.from({ length: 32 }, (_, index) => ({
+    id: index,
+    type:
+      index % 3 === 0 ? "diamond" : index % 2 === 0 ? "sparkle" : "snowflake",
+    left: (index * 37.7) % 100,
+    size: 7 + ((index * 7) % 15),
+    duration: 5 + ((index * 3.7) % 8),
+    delay: -((index * 1.3) % 12),
+  }));
+
   function AnnouncementContent({ duplicate = false }) {
     return (
       <div
         aria-hidden={duplicate || undefined}
         className="flex shrink-0 items-center gap-6 whitespace-nowrap px-5 xl:gap-8"
       >
-        {/* Main Promotional Offer */}
-        <div className="flex shrink-0 items-center gap-3">
-          <div className="announcement-gift flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/80 text-secondary shadow-sm">
-            <Gift size={20} strokeWidth={1.7} />
-          </div>
+        {/* Main Offer */}
+        <div className="flex shrink-0 items-center gap-2.5">
+          <Gift
+            size={23}
+            strokeWidth={1.8}
+            className="text-primary-dark"
+            aria-hidden="true"
+          />
 
-          <div className="flex flex-col gap-0.5">
-            <strong className="font-heading text-sm leading-tight font-bold text-secondary">
-              Unlock up to 20% OFF
-            </strong>
-          </div>
+          <strong className="font-heading text-sm font-bold text-secondary xl:text-base">
+            Unlock up to <span className="text-primary-dark">20% OFF</span>
+          </strong>
         </div>
 
+        <span aria-hidden="true" className="h-6 w-px bg-primary-dark/20" />
+
         {/* Discount Tiers */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-6 xl:gap-8">
           {discounts.map((item, index) => (
             <div
               key={item.quantity}
-              className={`flex shrink-0 items-center gap-2 rounded-lg border px-3 py-1.5 ${
-                index === discounts.length - 1
-                  ? "border-secondary bg-secondary text-white"
-                  : "border-white/60 bg-white/55 text-secondary"
-              }`}
+              className="flex shrink-0 items-center gap-2"
             >
-              <span className="font-sans text-[13px] font-semibold">
+              <span className="font-sans text-sm font-semibold text-secondary">
                 {item.quantity}
               </span>
 
-              <span
-                aria-hidden="true"
-                className="h-3 w-px bg-current opacity-20"
-              />
+              <span aria-hidden="true" className="text-primary-dark/60">
+                —
+              </span>
 
-              <strong className="font-sans text-xs font-bold">
+              <strong className="font-heading text-sm font-bold text-primary-dark xl:text-[15px]">
                 {item.discount} OFF
               </strong>
+
+              {index !== discounts.length - 1 && (
+                <span
+                  aria-hidden="true"
+                  className="ml-4 h-4 w-px bg-primary-dark/15 xl:ml-6"
+                />
+              )}
             </div>
           ))}
         </div>
@@ -85,22 +101,91 @@ function AnnouncementBar() {
   return (
     <aside
       aria-label="Volume discount promotion"
-      className="relative isolate w-full overflow-hidden border-b border-primary/30 bg-linear-to-r from-primary-light via-primary to-primary-light py-2"
+      className="relative isolate w-full overflow-hidden border-b border-primary/15 bg-linear-to-br from-primary/25 via-accent-light to-primary/15 py-3"
     >
-      {/* Animated Campaign Background */}
+      {/* Premium Background */}
       <div
         aria-hidden="true"
-        className="announcement-pattern pointer-events-none absolute inset-0 -z-10"
+        className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_10%_0%,rgba(13,195,234,0.22),transparent_50%),radial-gradient(ellipse_at_90%_100%,rgba(0,127,156,0.12),transparent_55%)]"
       />
 
       {/* Soft Lighting */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.5),transparent_75%)]"
+        className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.55),transparent_75%)]"
       />
 
+      {/* Detailed Sparkles & Snowflakes */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden motion-reduce:hidden"
+      >
+        {particles.map((particle) => (
+          <span
+            key={particle.id}
+            className="announcement-particle absolute top-0 block opacity-0"
+            style={{
+              left: `${particle.left}%`,
+              width: particle.size,
+              height: particle.size,
+              animationDuration: `${particle.duration}s`,
+              animationDelay: `${particle.delay}s`,
+              animationDirection: particle.id % 2 === 0 ? "normal" : "reverse",
+            }}
+          >
+            {particle.type === "diamond" ? (
+              /* Soft Diamond Sparkles */
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className={`size-full ${
+                  particle.id % 2 === 0 ? "text-primary/70" : "text-white"
+                } drop-shadow-[0_0_6px_rgba(13,195,234,0.3)]`}
+              >
+                <path d="M12 0Q13.5 10.5 24 12Q13.5 13.5 12 24Q10.5 13.5 0 12Q10.5 10.5 12 0Z" />
+              </svg>
+            ) : particle.type === "sparkle" ? (
+              /* Bright Magical Sparkles */
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className={`size-full ${
+                  particle.id % 2 === 0 ? "text-primary/60" : "text-white"
+                } drop-shadow-[0_0_4px_rgba(13,195,234,0.35)]`}
+              >
+                <path d="M12 0C13.5 8.5 15.5 10.5 24 12C15.5 13.5 13.5 15.5 12 24C10.5 15.5 8.5 13.5 0 12C8.5 10.5 10.5 8.5 12 0Z" />
+              </svg>
+            ) : (
+              /* Detailed Snowflakes */
+              <svg
+                viewBox="0 0 32 32"
+                fill="none"
+                className={`size-full ${
+                  particle.id % 2 === 0 ? "text-white" : "text-primary-dark/50"
+                } drop-shadow-[0_0_4px_rgba(13,195,234,0.25)]`}
+              >
+                {[0, 60, 120, 180, 240, 300].map((angle) => (
+                  <g
+                    key={angle}
+                    transform={`rotate(${angle} 16 16)`}
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M16 16V2" />
+                    <path d="M12 6L16 10L20 6" />
+                    <path d="M11 11L16 15L21 11" />
+                  </g>
+                ))}
+              </svg>
+            )}
+          </span>
+        ))}
+      </div>
+
       {/* Desktop — Static Banner */}
-      <div className="mx-auto hidden max-w-7xl items-center justify-center xl:flex">
+      <div className="relative mx-auto hidden max-w-7xl items-center justify-center xl:flex">
         <AnnouncementContent />
       </div>
 
@@ -113,48 +198,40 @@ function AnnouncementBar() {
       </div>
 
       <style jsx global>{`
-        .announcement-pattern {
-          background-image: repeating-linear-gradient(
-            -45deg,
-            transparent 0px,
-            transparent 24px,
-            rgb(255 255 255 / 12%) 24px,
-            rgb(255 255 255 / 12%) 36px
-          );
-
-          background-size: 102px 102px;
-          animation: announcement-pattern-flow 12s linear infinite;
+        .announcement-particle {
+          animation-name: announcement-sparkle-fall;
+          animation-timing-function: linear;
+          animation-iteration-count: infinite;
+          will-change: transform, opacity;
         }
 
-        .announcement-gift {
-          animation: announcement-gift-float 3s ease-in-out infinite;
-        }
-
-        .announcement-banner-track {
-          animation: announcement-banner-scroll 24s linear infinite;
-          will-change: transform;
-        }
-
-        .announcement-viewport:hover .announcement-banner-track,
-        .announcement-viewport:focus-within .announcement-banner-track {
-          animation-play-state: paused;
-        }
-
-        @keyframes announcement-pattern-flow {
-          to {
-            background-position: 102px 0;
+        @keyframes announcement-sparkle-fall {
+          0% {
+            transform: translate3d(-20px, -25px, 0) rotate(0deg);
+            opacity: 0;
           }
-        }
 
-        @keyframes announcement-gift-float {
-          0%,
-          100% {
-            transform: translateY(0) rotate(0);
+          20% {
+            opacity: 0.55;
           }
 
           50% {
-            transform: translateY(-2px) rotate(-7deg);
+            opacity: 0.75;
           }
+
+          80% {
+            opacity: 0.45;
+          }
+
+          100% {
+            transform: translate3d(30px, 75px, 0) rotate(180deg);
+            opacity: 0;
+          }
+        }
+
+        .announcement-banner-track {
+          animation: announcement-banner-scroll 26s linear infinite;
+          will-change: transform;
         }
 
         @keyframes announcement-banner-scroll {
@@ -167,15 +244,32 @@ function AnnouncementBar() {
           }
         }
 
+        @media (hover: hover) {
+          .announcement-viewport:hover .announcement-banner-track {
+            animation-play-state: paused;
+          }
+        }
+
+        .announcement-viewport:focus-within .announcement-banner-track {
+          animation-play-state: paused;
+        }
+
         @media (prefers-reduced-motion: reduce) {
-          .announcement-pattern,
-          .announcement-gift,
+          .announcement-particle {
+            display: none;
+          }
+
           .announcement-banner-track {
             animation: none;
+            will-change: auto;
           }
 
           .announcement-viewport {
             overflow-x: auto;
+          }
+
+          .announcement-banner-track > [aria-hidden="true"] {
+            display: none;
           }
         }
       `}</style>
@@ -431,10 +525,10 @@ export default function Header() {
                   key={link.href}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className={`group text-md relative font-sans font-medium whitespace-nowrap transition-colors duration-300 ${
+                  className={`group text-md relative font-sans font-semibold whitespace-nowrap transition-colors duration-300 ${
                     active
                       ? "text-primary"
-                      : "hover:text-primary-dark text-[#514654]"
+                      : "hover:text-primary text-[#514654]"
                   }`}
                 >
                   {link.name}

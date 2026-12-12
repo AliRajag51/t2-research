@@ -89,7 +89,7 @@ export default function HomeHero({ heroFeatures, children }: HomeHeroProps) {
       </div>
 
       {/* Viewport Controlled Hero */}
-      <div className="hero-viewport relative mx-auto grid w-full max-w-7xl grid-cols-1 px-4 sm:px-6 lg:px-8">
+      <div className="hero-viewport relative mx-auto grid w-full max-w-7xl grid-cols-1 px-4 sm:px-6 lg:px-0">
         {/* Main Showcase */}
         <div className="grid min-h-0 grid-cols-1 items-center lg:grid-cols-[0.88fr_1.12fr]">
           {/* Editorial Content */}
@@ -127,9 +127,9 @@ export default function HomeHero({ heroFeatures, children }: HomeHeroProps) {
               data-aos-delay="100"
               className="hero-main-heading mt-4 font-heading text-[clamp(2.25rem,4.5vw,4rem)] sm:text-[clamp(2.5rem,4.5vw,4rem)] font-bold leading-[1.08] tracking-[-0.035em] text-secondary"
             >
-              Advancing Research{" "}
-              <span className="bg-linear-to-r from-primary-dark to-primary bg-clip-text text-transparent">
-                Without Compromise.
+              Better Science.{" "}
+              <span className="bg-linear-to-r block from-primary-dark to-primary bg-clip-text text-transparent">
+                No Compromise.
               </span>
             </h1>
 
