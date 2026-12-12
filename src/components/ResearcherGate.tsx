@@ -49,7 +49,7 @@ const VIAL_LAYOUT = [
   { left: 99, size: 105, opacity: 0.86, duration: 33, delay: -14, drift: 8, tilt: -11, bob: "bob" },
 ] as const;
 
-type VialStyle = CSSProperties & { [property: `--${string}`]: string | number };
+type VialStyle = CSSProperties & Record<`--${string}`, string | number>;
 
 const FLOATING_VIALS = VIAL_LAYOUT.map((layout, index) => {
   const style: VialStyle = {
@@ -67,7 +67,7 @@ const FLOATING_VIALS = VIAL_LAYOUT.map((layout, index) => {
     "--vial-rest-tilt": `${layout.tilt / 2}deg`,
   };
   return {
-    src: VIAL_SOURCES[index % VIAL_SOURCES.length]!,
+    src: VIAL_SOURCES[index % VIAL_SOURCES.length],
     bob: layout.bob,
     style,
   };
