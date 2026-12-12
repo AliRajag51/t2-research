@@ -181,7 +181,7 @@
   box-shadow: 0 18px 40px -16px rgb(0 0 0 / 45%);
   transition: transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s ease, opacity .3s ease;
 }
-@media (hover: hover) { .enter:not(:disabled):hover { background: #007f9c; box-shadow: 0 22px 48px -16px rgb(0 0 0 / 50%); } }
+@media (hover: hover) { .enter:not(:disabled):hover { background: #0aa8dc; box-shadow: 0 22px 48px -16px rgb(10 168 220 / 55%); } }
 .enter:disabled { cursor: not-allowed; background: #080808; opacity: .35; color: #fff; box-shadow: none; }
 .enter :global(.arrow) { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: -10px; border-radius: 999px; background: rgb(255 255 255 / 18%); }
 

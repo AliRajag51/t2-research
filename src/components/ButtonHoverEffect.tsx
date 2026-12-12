@@ -171,8 +171,8 @@ export default function ButtonHoverEffect() {
           inset: 0;
           z-index: -1;
           pointer-events: none;
-          /* Hover fill: deep teal, so the black button still reacts. */
-          background: var(--color-primary-dark);
+          /* Hover fill: the T2 logo "2" cyan, a touch darker (#0aa8dc). */
+          background: #0aa8dc;
           clip-path: inset(0 100% 0 0);
           will-change: clip-path;
         }
@@ -184,7 +184,7 @@ export default function ButtonHoverEffect() {
           }
 
           .btn-primary:not(:disabled):not(:has(.btn-liquid)):hover {
-            background: var(--color-primary-dark);
+            background: #0aa8dc;
           }
         }
 
@@ -194,7 +194,7 @@ export default function ButtonHoverEffect() {
 
         .btn-primary:focus-visible {
           color: white;
-          background: var(--color-primary-dark);
+          background: #0aa8dc;
           outline: 2px solid var(--color-primary-dark);
           outline-offset: 4px;
         }
