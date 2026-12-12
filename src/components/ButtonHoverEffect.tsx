@@ -153,14 +153,12 @@ export default function ButtonHoverEffect() {
           border: none;
           color: white;
 
-          /* The exact cyan of the "2" in the T2 logo (#0fc6ff). */
-          background: linear-gradient(165deg, #10d9ff, #0fc6ff 55%, #0fb6ec);
-          text-shadow: 0 1px 2px rgb(0 70 100 / 30%);
+          /* Black CTA with a soft top sheen. */
+          background: linear-gradient(165deg, #2a2f35, var(--color-secondary) 55%, #000);
 
           box-shadow:
-            inset 0 2px 5px rgb(255 255 255 / 30%),
-            inset 0 -4px 10px rgb(0 0 0 / 6%),
-            0 6px 16px rgb(15 198 255 / 28%);
+            inset 0 1px 2px rgb(255 255 255 / 16%),
+            0 6px 16px rgb(0 0 0 / 18%);
 
           transition:
             color 0.4s ease,
@@ -173,7 +171,8 @@ export default function ButtonHoverEffect() {
           inset: 0;
           z-index: -1;
           pointer-events: none;
-          background: var(--color-secondary);
+          /* Hover fill: deep teal, so the black button still reacts. */
+          background: var(--color-primary-dark);
           clip-path: inset(0 100% 0 0);
           will-change: clip-path;
         }
@@ -181,11 +180,11 @@ export default function ButtonHoverEffect() {
         @media (hover: hover) {
           .btn-primary:not(:disabled):hover {
             color: white;
-            box-shadow: 0 5px 15px rgb(0 0 0 / 12%);
+            box-shadow: 0 6px 18px rgb(0 0 0 / 22%);
           }
 
           .btn-primary:not(:disabled):not(:has(.btn-liquid)):hover {
-            background: var(--color-secondary);
+            background: var(--color-primary-dark);
           }
         }
 
@@ -195,7 +194,7 @@ export default function ButtonHoverEffect() {
 
         .btn-primary:focus-visible {
           color: white;
-          background: var(--color-secondary);
+          background: var(--color-primary-dark);
           outline: 2px solid var(--color-primary-dark);
           outline-offset: 4px;
         }

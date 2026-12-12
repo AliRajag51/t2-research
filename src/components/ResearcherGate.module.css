@@ -171,19 +171,18 @@
   overflow: hidden;
   border: 0;
   border-radius: 14px;
-  background: linear-gradient(165deg, #10d9ff 0%, #0fc6ff 55%, #0fb6ec 100%);
-  text-shadow: 0 1px 2px rgb(0 70 100 / 30%);
+  background: linear-gradient(165deg, #2a2f35 0%, #080808 55%, #000 100%);
   color: #fff;
   cursor: pointer;
   font-family: var(--font-heading);
   font-size: 15px;
   font-weight: 800;
   letter-spacing: -.005em;
-  box-shadow: 0 18px 40px -16px rgb(15 198 255 / 75%);
+  box-shadow: 0 18px 40px -16px rgb(0 0 0 / 45%);
   transition: transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s ease, opacity .3s ease;
 }
-@media (hover: hover) { .enter:not(:disabled):hover { background: linear-gradient(165deg, #0fc6ff 0%, #0fb6ec 55%, #0ea5d8 100%); box-shadow: 0 22px 48px -16px rgb(15 198 255 / 90%); } }
-.enter:disabled { cursor: not-allowed; background: #0fc6ff; opacity: .5; color: #fff; box-shadow: none; }
+@media (hover: hover) { .enter:not(:disabled):hover { background: #007f9c; box-shadow: 0 22px 48px -16px rgb(0 0 0 / 50%); } }
+.enter:disabled { cursor: not-allowed; background: #080808; opacity: .35; color: #fff; box-shadow: none; }
 .enter :global(.arrow) { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: -10px; border-radius: 999px; background: rgb(255 255 255 / 18%); }
 
 .finePrint { margin: 14px 0 0; text-align: center; color: #7a858c; font-size: 11.5px; line-height: 1.6; }

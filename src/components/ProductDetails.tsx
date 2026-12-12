@@ -796,7 +796,7 @@ export default function ProductDetails({ product }: { product: Product }) {
                       <>
                         <span
                           aria-hidden="true"
-                          className="h-4 w-px shrink-0 bg-secondary/20"
+                          className="h-4 w-px shrink-0 bg-white/35"
                         />
 
                         <span className="font-bold tabular-nums">
@@ -1054,7 +1054,7 @@ export default function ProductDetails({ product }: { product: Product }) {
               <>
                 <span
                   aria-hidden="true"
-                  className="h-4 w-px shrink-0 bg-secondary/20"
+                  className="h-4 w-px shrink-0 bg-white/35"
                 />
 
                 <span className="font-bold tabular-nums">
