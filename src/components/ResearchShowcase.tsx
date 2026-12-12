@@ -368,7 +368,7 @@ export default function LabVerification() {
       const timeline = gsap.timeline({
         scrollTrigger: {
           trigger: stageRef.current,
-          start: "top 80%",
+          start: "top 65%",
           once: true,
         },
 

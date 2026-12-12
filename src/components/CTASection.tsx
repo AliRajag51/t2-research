@@ -60,52 +60,52 @@ export default function ResearchCTA() {
       () => {
         const select = gsap.utils.selector(section);
 
-        /* Entrance Animation */
+        /* Entrance Animation — text and vials each wait until they are
+           actually on screen (on mobile the vials sit below the text). */
 
-        const timeline = gsap.timeline({
+        gsap.from(select(".research-cta-content"), {
+          y: 24,
+          autoAlpha: 0,
+          duration: 0.85,
+          stagger: 0.12,
+          ease: "power3.out",
           scrollTrigger: {
-            trigger: section,
-            start: "top 85%",
+            trigger: select(".research-cta-copy")[0] ?? section,
+            start: "top 75%",
             once: true,
-          },
-          defaults: {
-            ease: "power3.out",
           },
         });
 
-        timeline
-          .from(select(".research-cta-content"), {
-            y: 24,
-            autoAlpha: 0,
-            duration: 0.85,
-            stagger: 0.12,
-          })
-          .from(
-            select(".research-vial"),
-            {
-              y: 65,
-              scale: 0.88,
-              autoAlpha: 0,
-              duration: 1.1,
-              stagger: 0.13,
-              ease: "back.out(1.25)",
-            },
-            "-=0.9"
-          );
+        /* Vials rise in, then begin floating once they have landed */
 
-        /* Continuous Independent Vial Floating */
-
-        select(".research-vial-inner").forEach((element, index) => {
-          gsap.to(element, {
-            y: index % 2 === 0 ? -13 : 9,
-            x: index % 2 === 0 ? -3 : 3,
-            rotation: index % 2 === 0 ? -2.5 : 2.5,
-            duration: vials[index].duration,
-            delay: index * 0.25,
-            repeat: -1,
-            yoyo: true,
-            ease: "sine.inOut",
+        const startFloating = () => {
+          select(".research-vial-inner").forEach((element, index) => {
+            gsap.to(element, {
+              y: index % 2 === 0 ? -13 : 9,
+              x: index % 2 === 0 ? -3 : 3,
+              rotation: index % 2 === 0 ? -2.5 : 2.5,
+              duration: vials[index].duration,
+              delay: index * 0.25,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+            });
           });
+        };
+
+        gsap.from(select(".research-vial"), {
+          y: 65,
+          scale: 0.88,
+          autoAlpha: 0,
+          duration: 1.1,
+          stagger: 0.13,
+          ease: "back.out(1.25)",
+          onComplete: startFloating,
+          scrollTrigger: {
+            trigger: select(".research-vials")[0] ?? section,
+            start: "top 70%",
+            once: true,
+          },
         });
 
         /* Animated Aurora Background */
@@ -254,7 +254,7 @@ export default function ResearchCTA() {
         <div className="relative mx-auto grid w-full items-center lg:min-h-[320px] lg:grid-cols-[0.44fr_0.56fr] xl:min-h-[350px]">
           {/* Left Content */}
 
-          <div className="relative z-20 min-w-0 px-5 pt-9 pb-2 text-center sm:px-10 sm:pt-12 lg:py-10 lg:pr-0 lg:pl-[max(3rem,calc((100vw-1280px)/2))] lg:text-left">
+          <div className="research-cta-copy relative z-20 min-w-0 px-5 pt-9 pb-2 text-center sm:px-10 sm:pt-12 lg:py-10 lg:pr-0 lg:pl-[max(3rem,calc((100vw-1280px)/2))] lg:text-left">
             <h2
               id="research-cta-heading"
               className="research-cta-content font-heading text-[clamp(2rem,3vw,3.1rem)] font-bold leading-[1.13] tracking-[-0.04em] text-secondary"
@@ -286,7 +286,7 @@ export default function ResearchCTA() {
 
           <figure
             aria-hidden="true"
-            className="pointer-events-none relative mx-auto mt-5 h-[240px] w-full max-w-[440px] select-none sm:h-[330px] sm:max-w-[580px] lg:absolute lg:-top-16 lg:right-[2%] lg:bottom-0 lg:mt-0 lg:h-auto lg:w-[53%] lg:max-w-[900px] xl:-top-20"
+            className="research-vials pointer-events-none relative mx-auto mt-5 h-[240px] w-full max-w-[440px] select-none sm:h-[330px] sm:max-w-[580px] lg:absolute lg:-top-16 lg:right-[2%] lg:bottom-0 lg:mt-0 lg:h-auto lg:w-[53%] lg:max-w-[900px] xl:-top-20"
           >
             {/* Product Backlight */}
 

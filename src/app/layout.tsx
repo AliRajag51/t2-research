@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import NewsletterPopup from "@/components/NewsletterPopup";
 import ResearcherGate from "@/components/ResearcherGate";
+import ScrollAnimations from "@/components/ScrollAnimations";
 
 import "@/styles/globals.css";
 
@@ -118,6 +119,7 @@ export default function RootLayout({
             {children}
 
             <Footer />
+            <ScrollAnimations />
           </CartShell>
         </ResearcherGate>
 

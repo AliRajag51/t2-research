@@ -17,37 +17,23 @@ export default function BenefitsMarquee() {
   return (
     <section
       aria-label="Customer benefits"
-      className="relative isolate w-full overflow-hidden border-y border-primary/15 bg-accent-light py-2"
+      className="relative isolate w-full overflow-hidden border-y border-primary-dark/40 bg-linear-to-br from-primary-dark via-[#0592b2] to-primary-dark py-2"
     >
       <Script
         src="https://cdn.lordicon.com/lordicon.js"
         strategy="lazyOnload"
       />
 
-      {/* Soft Aurora Gradient */}
+      {/* Premium Background */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10"
-        style={{
-          background: `
-            radial-gradient(
-              ellipse at 20% 100%,
-              color-mix(in srgb, var(--color-primary) 22%, transparent),
-              transparent 50%
-            ),
-            radial-gradient(
-              ellipse at 80% 0%,
-              color-mix(in srgb, var(--color-primary) 25%, transparent),
-              transparent 50%
-            ),
-            linear-gradient(
-              110deg,
-              var(--color-accent-light),
-              white,
-              var(--color-accent)
-            )
-          `,
-        }}
+        className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_10%_0%,rgba(13,195,234,0.35),transparent_50%),radial-gradient(ellipse_at_90%_100%,rgba(0,90,115,0.35),transparent_55%)]"
+      />
+
+      {/* Soft Lighting */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.12),transparent_70%)]"
       />
 
       <Marquee
@@ -64,7 +50,7 @@ export default function BenefitsMarquee() {
             className="flex shrink-0 items-center gap-4 pr-4 sm:gap-5 sm:pr-5"
           >
             {/* Floating Glass Capsule */}
-            <div className="group relative isolate flex shrink-0 items-center gap-2 overflow-hidden rounded-full border border-white bg-white/75 py-1 pr-4 pl-2 shadow-[inset_0_1px_2px_rgba(255,255,255,0.95),0_2px_5px_rgba(0,0,0,0.035)] transition-colors duration-500 hover:border-primary/25 hover:bg-white">
+            <div className="group relative isolate flex shrink-0 items-center gap-2 overflow-hidden rounded-full border border-white bg-white py-1 pr-4 pl-2 shadow-[inset_0_1px_2px_rgba(255,255,255,0.95),0_2px_5px_rgba(0,0,0,0.035)] transition-colors duration-500 hover:border-primary/25 hover:bg-white">
               {/* Hover Gradient */}
               <span
                 aria-hidden="true"

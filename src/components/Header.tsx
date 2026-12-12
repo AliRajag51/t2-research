@@ -55,16 +55,19 @@ function AnnouncementBar() {
           <Gift
             size={23}
             strokeWidth={1.8}
-            className="text-primary-dark"
+            className="text-white drop-shadow-[0_1px_2px_rgba(0,40,55,0.35)]"
             aria-hidden="true"
           />
 
-          <strong className="font-heading text-sm font-bold text-secondary xl:text-base">
-            Unlock up to <span className="text-primary-dark">20% OFF</span>
+          <strong className="font-heading text-sm font-bold text-white [text-shadow:0_1px_2px_rgba(0,40,55,0.35)] xl:text-base">
+            Unlock up to{" "}
+            <span className="ml-0.5 inline-flex items-center rounded-full bg-white px-2.5 py-0.5 text-primary-dark shadow-[0_2px_10px_rgba(0,50,70,0.25)] [text-shadow:none]">
+              20% OFF
+            </span>
           </strong>
         </div>
 
-        <span aria-hidden="true" className="h-6 w-px bg-primary-dark/20" />
+        <span aria-hidden="true" className="h-6 w-px bg-white/35" />
 
         {/* Discount Tiers */}
         <div className="flex shrink-0 items-center gap-6 xl:gap-8">
@@ -73,22 +76,22 @@ function AnnouncementBar() {
               key={item.quantity}
               className="flex shrink-0 items-center gap-2"
             >
-              <span className="font-sans text-sm font-semibold text-secondary">
+              <span className="font-sans text-sm font-semibold text-white [text-shadow:0_1px_2px_rgba(0,40,55,0.35)]">
                 {item.quantity}
               </span>
 
-              <span aria-hidden="true" className="text-primary-dark/60">
+              <span aria-hidden="true" className="text-white/60">
                 —
               </span>
 
-              <strong className="font-heading text-sm font-bold text-primary-dark xl:text-[15px]">
+              <strong className="rounded-full border border-white/40 bg-white/20 px-2 py-0.5 font-heading text-sm font-bold text-white xl:text-[15px]">
                 {item.discount} OFF
               </strong>
 
               {index !== discounts.length - 1 && (
                 <span
                   aria-hidden="true"
-                  className="ml-4 h-4 w-px bg-primary-dark/15 xl:ml-6"
+                  className="ml-4 h-4 w-px bg-white/30 xl:ml-6"
                 />
               )}
             </div>
@@ -101,18 +104,18 @@ function AnnouncementBar() {
   return (
     <aside
       aria-label="Volume discount promotion"
-      className="relative isolate w-full overflow-hidden border-b border-primary/15 bg-linear-to-br from-primary/25 via-accent-light to-primary/15 py-3"
+      className="relative isolate w-full overflow-hidden border-b border-primary-dark/40 bg-linear-to-br from-primary-dark via-[#0592b2] to-primary-dark py-3"
     >
       {/* Premium Background */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_10%_0%,rgba(13,195,234,0.22),transparent_50%),radial-gradient(ellipse_at_90%_100%,rgba(0,127,156,0.12),transparent_55%)]"
+        className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_10%_0%,rgba(13,195,234,0.35),transparent_50%),radial-gradient(ellipse_at_90%_100%,rgba(0,90,115,0.35),transparent_55%)]"
       />
 
       {/* Soft Lighting */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.55),transparent_75%)]"
+        className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.12),transparent_70%)]"
       />
 
       {/* Detailed Sparkles & Snowflakes */}
@@ -139,7 +142,7 @@ function AnnouncementBar() {
                 viewBox="0 0 24 24"
                 fill="currentColor"
                 className={`size-full ${
-                  particle.id % 2 === 0 ? "text-primary/70" : "text-white"
+                  particle.id % 2 === 0 ? "text-primary-light/70" : "text-white/80"
                 } drop-shadow-[0_0_6px_rgba(13,195,234,0.3)]`}
               >
                 <path d="M12 0Q13.5 10.5 24 12Q13.5 13.5 12 24Q10.5 13.5 0 12Q10.5 10.5 12 0Z" />
@@ -150,7 +153,7 @@ function AnnouncementBar() {
                 viewBox="0 0 24 24"
                 fill="currentColor"
                 className={`size-full ${
-                  particle.id % 2 === 0 ? "text-primary/60" : "text-white"
+                  particle.id % 2 === 0 ? "text-primary-light/60" : "text-white/80"
                 } drop-shadow-[0_0_4px_rgba(13,195,234,0.35)]`}
               >
                 <path d="M12 0C13.5 8.5 15.5 10.5 24 12C15.5 13.5 13.5 15.5 12 24C10.5 15.5 8.5 13.5 0 12C8.5 10.5 10.5 8.5 12 0Z" />
@@ -161,7 +164,7 @@ function AnnouncementBar() {
                 viewBox="0 0 32 32"
                 fill="none"
                 className={`size-full ${
-                  particle.id % 2 === 0 ? "text-white" : "text-primary-dark/50"
+                  particle.id % 2 === 0 ? "text-white/70" : "text-primary-light/50"
                 } drop-shadow-[0_0_4px_rgba(13,195,234,0.25)]`}
               >
                 {[0, 60, 120, 180, 240, 300].map((angle) => (

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Marquee from "react-fast-marquee";
-import { ArrowUpRight, FileCheck2, QrCode } from "lucide-react";
+import { ArrowUpRight, Check, FileCheck2, QrCode } from "lucide-react";
 
 import { products } from "@/data/products";
 
@@ -21,6 +21,15 @@ const chromatograms = [
   "M0 65 C12 62 18 70 30 65 L60 65 C70 65 74 52 82 52 S93 65 104 65 L143 65 C154 65 156 17 166 17 S180 65 193 65 L240 65",
 
   "M0 65 C15 59 22 70 35 65 S55 60 65 65 L100 65 C111 65 113 53 121 53 S132 65 142 65 C155 65 157 10 169 10 S183 65 198 65 L240 65",
+];
+
+/* The five tests every batch goes through (same list as the 5X Testing section). */
+const batchTests = [
+  "Identity",
+  "Purity",
+  "Net Content",
+  "Endotoxins",
+  "Sterility",
 ];
 
 function Chromatogram({ index }: { index: number }) {
@@ -83,13 +92,18 @@ function ReportCard({ report, index }: { report: Report; index: number }) {
   return (
     <article className="group relative isolate mx-2 flex h-full w-[250px] shrink-0 flex-col overflow-hidden rounded-2xl border border-primary/15 bg-linear-to-br from-white via-white to-accent-light/80 p-4 shadow-[0_3px_12px_rgba(0,127,156,0.04)] transition-colors duration-500 hover:border-primary/40 sm:mx-2.5 sm:w-[290px] sm:p-5">
       {/* Report Header */}
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <h3
-          title={report.name}
-          className="truncate font-heading text-xl font-bold leading-tight tracking-tight text-secondary"
-        >
-          {report.name}
-        </h3>
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3
+            title={report.name}
+            className="truncate font-heading text-xl font-bold leading-tight tracking-tight text-secondary"
+          >
+            {report.name}
+          </h3>
+          <p className="mt-1 font-sans text-xs font-semibold tracking-wide text-primary-dark">
+            {report.strength}
+          </p>
+        </div>
 
         <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/10 bg-accent-light text-primary-dark transition-colors duration-300 group-hover:bg-primary/15">
           <FileCheck2 size={20} strokeWidth={1.6} aria-hidden="true" />
@@ -105,7 +119,34 @@ function ReportCard({ report, index }: { report: Report; index: number }) {
           <dt className="text-muted">Report Type</dt>
           <dd className="font-semibold text-secondary">COA</dd>
         </div>
+        <div className="flex items-center justify-between gap-2 py-2">
+          <dt className="text-muted">Batch Testing</dt>
+          <dd className="inline-flex items-center rounded-full bg-primary/12 px-2.5 py-0.5 font-heading text-xs font-bold text-primary-dark">
+            5X Tested
+          </dd>
+        </div>
       </dl>
+
+      {/* Five tests per batch */}
+      <ul
+        aria-label="Tests performed on every batch"
+        className="mb-3 flex flex-wrap gap-1.5"
+      >
+        {batchTests.map((test) => (
+          <li
+            key={test}
+            className="inline-flex items-center gap-1 rounded-full border border-primary/15 bg-white px-2 py-0.5 font-sans text-[11px] font-medium text-secondary"
+          >
+            <Check
+              size={11}
+              strokeWidth={3}
+              className="text-primary-dark"
+              aria-hidden="true"
+            />
+            {test}
+          </li>
+        ))}
+      </ul>
 
       {/* Card Footer */}
       <footer className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-3">
@@ -146,7 +187,10 @@ export default function LaboratoryTransparency() {
       product.variants.map((variant, index) => ({
         id: `${product.slug}-${index}`,
         name: product.name,
-        strength: variant.strength ?? "Standard",
+        strength: (variant.strength ?? variant.label).replace(
+          /(\d)\s*mg\b/gi,
+          "$1 MG"
+        ),
       }))
     );
 

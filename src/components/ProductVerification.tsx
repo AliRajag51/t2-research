@@ -168,7 +168,7 @@ export default function ProductVerification() {
         const entrance = gsap.timeline({
           scrollTrigger: {
             trigger: section,
-            start: "top 80%",
+            start: "top 60%",
             once: true,
           },
         });

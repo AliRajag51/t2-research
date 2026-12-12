@@ -621,14 +621,14 @@ export default function ProductDetails({ product }: { product: Product }) {
               {product.name}
             </span>
           </nav>
-          <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,0.94fr)_minmax(0,1.06fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-5">
-            {/* Product Gallery */}
-            <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,0.94fr)_minmax(0,1.06fr)] lg:gap-x-10 lg:gap-y-8">
+            {/* Product Gallery — stays pinned on the left while the right column scrolls */}
+            <div className="min-w-0 transition-[top] duration-300 ease-out motion-reduce:transition-none lg:sticky lg:top-[var(--gallery-sticky-top,90px)] lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start">
               <Gallery product={product} />
             </div>
 
             {/* Product Information */}
-            <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-start">
+            <div className="min-w-0 lg:col-start-2 lg:row-start-1 lg:self-start">
               <header>
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-primary-dark">
                   {product.category || "Research Peptides"}
@@ -829,8 +829,8 @@ export default function ProductDetails({ product }: { product: Product }) {
               </div>
             </div>
 
-            {/* Product Details & COA — below gallery on desktop, after purchase on mobile */}
-            <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
+            {/* Product Details & COA — right column, below the purchase area (never under the image) */}
+            <div className="min-w-0 lg:col-start-2 lg:row-start-2 lg:self-start">
               {/* Description / Certificates — no accordions */}
               <div
                 className="grid grid-cols-2 border-b border-border"

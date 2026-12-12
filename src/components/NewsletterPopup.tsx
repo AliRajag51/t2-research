@@ -35,7 +35,6 @@ export default function NewsletterPopup() {
 
   const timerRef = useRef<number | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
 
   /* Automatic Newsletter Popup */
@@ -81,19 +80,6 @@ export default function NewsletterPopup() {
     try {
       sessionStorage.setItem(POPUP_KEY, "true");
     } catch {}
-  };
-
-  /* Open Popup */
-
-  const openPopup = () => {
-    if (timerRef.current !== null) {
-      clearTimeout(timerRef.current);
-    }
-
-    timerRef.current = null;
-
-    setNotice("");
-    setIsOpen(true);
   };
 
   /* Accessibility & Scroll Lock */
@@ -143,8 +129,6 @@ export default function NewsletterPopup() {
 
       if (previousFocus?.isConnected) {
         previousFocus.focus();
-      } else {
-        triggerRef.current?.focus();
       }
     };
   }, [isOpen]);
@@ -174,34 +158,6 @@ export default function NewsletterPopup() {
 
   return (
     <>
-      {/* ==========================================
-          FLOATING NEWSLETTER BUTTON
-      ========================================== */}
-
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={openPopup}
-        aria-label="Open newsletter"
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
-        className="group fixed bottom-5 left-5 z-50 flex size-13 items-center justify-center rounded-full border border-white/60 bg-linear-to-br from-primary-dark to-primary text-white shadow-[0_5px_20px_var(--color-primary)/20] transition-transform duration-300 hover:-translate-y-1 sm:bottom-7 sm:left-7 max-lg:[body:has([data-sticky-cart=visible])_&]:bottom-[calc(96px+env(safe-area-inset-bottom))]"
-      >
-        <Mail
-          size={23}
-          strokeWidth={1.7}
-          aria-hidden="true"
-          className="transition-transform duration-300 group-hover:-rotate-12"
-        />
-
-        <span
-          aria-hidden="true"
-          className="absolute top-0 right-0 size-3 rounded-full border-2 border-white bg-primary"
-        >
-          <span className="absolute inset-0 rounded-full bg-primary motion-safe:animate-ping" />
-        </span>
-      </button>
-
       {isOpen && (
         <div
           className="fixed inset-0 z-[99999] flex items-center justify-center overflow-y-auto bg-secondary/30 p-3 backdrop-blur-md sm:p-6"
@@ -415,11 +371,6 @@ export default function NewsletterPopup() {
           animation: newsletterEntrance 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
-        .newsletter-vial {
-          animation: newsletterFloat 4.5s ease-in-out infinite;
-          will-change: transform;
-        }
-
         .newsletter-reflection {
           animation: newsletterReflection 7s ease-in-out infinite;
         }
@@ -433,17 +384,6 @@ export default function NewsletterPopup() {
           to {
             opacity: 1;
             transform: translateY(0) scale(1);
-          }
-        }
-
-        @keyframes newsletterFloat {
-          0%,
-          100% {
-            transform: translateY(0) rotate(-1deg);
-          }
-
-          50% {
-            transform: translateY(-10px) rotate(1deg);
           }
         }
 
@@ -462,7 +402,6 @@ export default function NewsletterPopup() {
 
         @media (prefers-reduced-motion: reduce) {
           .newsletter-popup,
-          .newsletter-vial,
           .newsletter-reflection {
             animation: none;
           }

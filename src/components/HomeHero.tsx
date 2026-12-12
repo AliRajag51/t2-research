@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
-import AOS from "aos";
-import "aos/dist/aos.css";
 
 type HeroFeature = {
   title: string;
@@ -17,30 +15,8 @@ type HomeHeroProps = {
   children: ReactNode;
 };
 
-let aosInitialized = false;
-
 export default function HomeHero({ heroFeatures, children }: HomeHeroProps) {
-  useEffect(() => {
-    if (!aosInitialized) {
-      AOS.init({
-        duration: 800,
-        easing: "ease-out-cubic",
-        once: true,
-        offset: 0,
-        mirror: false,
-        disable: () =>
-          window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-      });
-
-      aosInitialized = true;
-    }
-
-    const frame = requestAnimationFrame(() => {
-      AOS.refreshHard();
-    });
-
-    return () => cancelAnimationFrame(frame);
-  }, []);
+  /* Scroll animations are set up site-wide in components/ScrollAnimations. */
 
   return (
     <section

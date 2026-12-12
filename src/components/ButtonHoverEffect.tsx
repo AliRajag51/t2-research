@@ -153,17 +153,14 @@ export default function ButtonHoverEffect() {
           border: none;
           color: white;
 
-          background: linear-gradient(
-            165deg,
-            var(--color-primary-light),
-            var(--color-primary) 60%,
-            color-mix(in srgb, var(--color-primary) 90%, black)
-          );
+          /* The exact cyan of the "2" in the T2 logo (#0fc6ff). */
+          background: linear-gradient(165deg, #10d9ff, #0fc6ff 55%, #0fb6ec);
+          text-shadow: 0 1px 2px rgb(0 70 100 / 30%);
 
           box-shadow:
             inset 0 2px 5px rgb(255 255 255 / 30%),
-            inset 0 -4px 10px rgb(0 0 0 / 8%),
-            0 4px 12px rgb(0 0 0 / 6%);
+            inset 0 -4px 10px rgb(0 0 0 / 6%),
+            0 6px 16px rgb(15 198 255 / 28%);
 
           transition:
             color 0.4s ease,

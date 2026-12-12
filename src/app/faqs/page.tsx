@@ -147,7 +147,9 @@ export default function FAQsPage() {
         aria-label="Frequently asked questions"
         className="px-4 py-8 sm:px-6 sm:py-12 lg:px-8"
       >
-        <div className="mx-auto max-w-5xl">
+        {/* Width = the row of topic pills, so every FAQ lines up with the
+            left edge of the first pill and the right edge of the last. */}
+        <div className="mx-auto w-fit max-w-5xl">
           {/* Topic Navigation */}
           <nav
             aria-label="FAQ topics"
@@ -171,83 +173,90 @@ export default function FAQsPage() {
             ))}
           </nav>
 
-          {/* FAQ Categories */}
-          <div className="mt-8 space-y-8 sm:space-y-10">
-            {groups.map(({ id, title, icon: Icon, items }) => (
-              <section
-                key={id}
-                id={id}
-                aria-labelledby={`${id}-heading`}
-                className="scroll-mt-24"
-              >
-                {/* Category Heading */}
-                <header className="mb-4 flex items-center gap-3">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/10 bg-linear-to-br from-primary/15 to-primary/5 text-primary-dark">
-                    <Icon size={21} strokeWidth={1.7} aria-hidden="true" />
+          {/* FAQ list takes the pill row's width without widening it */}
+          <div className="w-0 min-w-full">
+            {/* FAQ Categories */}
+            <div className="mt-8 space-y-8 sm:space-y-10">
+              {groups.map(({ id, title, icon: Icon, items }) => (
+                <section
+                  key={id}
+                  id={id}
+                  aria-labelledby={`${id}-heading`}
+                  className="scroll-mt-24"
+                >
+                  {/* Category Heading */}
+                  <header className="mb-4 flex items-center gap-3">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-primary/10 bg-linear-to-br from-primary/15 to-primary/5 text-primary-dark">
+                      <Icon size={21} strokeWidth={1.7} aria-hidden="true" />
+                    </span>
+
+                    <h2
+                      id={`${id}-heading`}
+                      className="font-heading text-xl font-semibold tracking-tight text-secondary sm:text-2xl"
+                    >
+                      {title}
+                    </h2>
+                  </header>
+
+                  {/* Questions */}
+                  <div className="space-y-2.5">
+                    {items.map((item) => (
+                      <FAQItem
+                        key={item.question}
+                        groupId={id}
+                        question={item.question}
+                        answer={item.answer}
+                      />
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+
+            {/* Support Banner */}
+            <aside className="relative isolate mt-10 overflow-hidden rounded-2xl border border-primary/15 bg-linear-to-r from-primary/10 via-accent-light to-primary/20 p-5 sm:p-7">
+              {/* Light Glass Pattern */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-[repeating-linear-gradient(90deg,rgba(13,195,234,0.08)_0px,transparent_12px,rgba(255,255,255,0.4)_28px)] mask-[linear-gradient(to_right,transparent,black)]"
+              />
+
+              <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+                <div className="flex items-center gap-4">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-primary/10 bg-white text-primary-dark">
+                    <Headphones
+                      size={24}
+                      strokeWidth={1.7}
+                      aria-hidden="true"
+                    />
                   </span>
 
-                  <h2
-                    id={`${id}-heading`}
-                    className="font-heading text-xl font-semibold tracking-tight text-secondary sm:text-2xl"
-                  >
-                    {title}
-                  </h2>
-                </header>
+                  <div>
+                    <h2 className="font-heading text-xl font-semibold tracking-tight text-secondary">
+                      Need More Help?
+                    </h2>
 
-                {/* Questions */}
-                <div className="space-y-2.5">
-                  {items.map((item) => (
-                    <FAQItem
-                      key={item.question}
-                      groupId={id}
-                      question={item.question}
-                      answer={item.answer}
-                    />
-                  ))}
+                    <p className="mt-1 text-sm leading-relaxed text-muted">
+                      Our team is here to assist you.
+                    </p>
+                  </div>
                 </div>
-              </section>
-            ))}
-          </div>
 
-          {/* Support Banner */}
-          <aside className="relative isolate mt-10 overflow-hidden rounded-2xl border border-primary/15 bg-linear-to-r from-primary/10 via-accent-light to-primary/20 p-5 sm:p-7">
-            {/* Light Glass Pattern */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-[repeating-linear-gradient(90deg,rgba(13,195,234,0.08)_0px,transparent_12px,rgba(255,255,255,0.4)_28px)] mask-[linear-gradient(to_right,transparent,black)]"
-            />
-
-            <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-              <div className="flex items-center gap-4">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-primary/10 bg-white text-primary-dark">
-                  <Headphones size={24} strokeWidth={1.7} aria-hidden="true" />
-                </span>
-
-                <div>
-                  <h2 className="font-heading text-xl font-semibold tracking-tight text-secondary">
-                    Need More Help?
-                  </h2>
-
-                  <p className="mt-1 text-sm leading-relaxed text-muted">
-                    Our team is here to assist you.
-                  </p>
-                </div>
+                <Link
+                  href="/contact"
+                  className="btn-primary group self-start sm:self-auto"
+                >
+                  Contact Support
+                  <ArrowUpRight
+                    size={18}
+                    strokeWidth={1.7}
+                    aria-hidden="true"
+                    className="transition-transform duration-300 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+                  />
+                </Link>
               </div>
-
-              <Link
-                href="/contact"
-                className="btn-primary group self-start sm:self-auto"
-              >
-                Contact Support
-                <ArrowUpRight
-                  size={18}
-                  strokeWidth={1.7}
-                  aria-hidden="true"
-                  className="transition-transform duration-300 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
-                />
-              </Link>
-            </div>
-          </aside>
+            </aside>
+          </div>
         </div>
       </section>
     </main>
