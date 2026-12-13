@@ -3,6 +3,8 @@ import { Raleway, Figtree } from "next/font/google";
 
 import ButtonHoverEffect from "@/components/ButtonHoverEffect";
 import CartShell from "@/components/cart/CartShell";
+import { CatalogProvider } from "@/components/catalog/CatalogProvider";
+import { getCatalog } from "@/server/catalog";
 import FloatingCart from "@/components/FloatingCart";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
@@ -102,26 +104,34 @@ export const metadata: Metadata = {
    ROOT LAYOUT
 ========================================== */
 
-export default function RootLayout({
+/* Public pages are static and refreshed at most hourly; a signed webhook from
+   Elite Edge Commerce expires the `catalog` tag as soon as a product changes. */
+export const revalidate = 3600;
+
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const products = await getCatalog();
+
   return (
     <html lang="en" className={`${raleway.variable} ${figtree.variable}`}>
       <body className="antialiased">
-        <ResearcherGate>
-          <CartShell>
-            <NewsletterPopup />
-            <FloatingCart />
-            <Header />
+        <CatalogProvider products={products}>
+          <ResearcherGate>
+            <CartShell>
+              <NewsletterPopup />
+              <FloatingCart />
+              <Header />
 
-            {children}
+              {children}
 
-            <Footer />
-            <ScrollAnimations />
-          </CartShell>
-        </ResearcherGate>
+              <Footer />
+              <ScrollAnimations />
+            </CartShell>
+          </ResearcherGate>
+        </CatalogProvider>
 
         <ButtonHoverEffect />
       </body>

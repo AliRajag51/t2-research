@@ -1,33 +1,41 @@
-# T2 Research Lab
+# T² Research Labs — Headless Storefront
 
-A modern, responsive web application built with Next.js and Tailwind CSS.
+Next.js storefront for a headless WooCommerce store. **WordPress + WooCommerce is the source of truth** for products, prices, stock, cart, checkout, orders, customers and payments. Next.js renders the UI and talks to WordPress server-side only.
 
-## Tech Stack
+> **Status:** Phase 1 complete (audit + docs). The catalogue, cart, checkout and accounts are still demo implementations, and no WordPress backend is connected yet. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
 
-- [Next.js](https://nextjs.org/)
-- [React](https://react.dev/)
-- [Tailwind CSS](https://tailwindcss.com/)
+## Tech stack
 
-## Getting Started
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · T3 Env + Zod
 
-Install dependencies:
+## Getting started
 
+```powershell
 npm install
+Copy-Item .env.example .env.local
+npm run dev        # http://localhost:3000
+```
 
-Start the development server:
+| Command | What |
+|---|---|
+| `npm run dev` | Dev server |
+| `npm run build` / `npm run start` | Production build / serve |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint |
+| `npm run format:write` | Prettier |
 
-npm run dev
+## Documentation
 
-Open http://localhost:3000 in your browser.
-
-## Production Build
-
-npm run build
-npm run start
+| Doc | Purpose |
+|---|---|
+| [CLAUDE.md](CLAUDE.md) | Rules for AI-assisted development sessions |
+| [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) | What exists today |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Target architecture and decisions |
+| [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Phases |
+| [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) | Progress and blockers |
+| [docs/WORDPRESS_SETUP.md](docs/WORDPRESS_SETUP.md) | Setting up the WordPress backend |
+| [docs/](docs/) | Everything else (flow, API, auth, payments, security, testing, deployment) |
 
 ## Deployment
 
-This project can be deployed on Vercel.
-
-- [Vercel](https://vercel.com/)
-- [Next.js Documentation](https://nextjs.org/docs)# t2-research
+Hosted on Vercel. Work on feature branches. `main` is production. See [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md).

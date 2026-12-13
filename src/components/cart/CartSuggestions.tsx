@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { products } from "@/data/products";
+import { useCatalog } from "@/components/catalog/CatalogProvider";
 import { formatCartMoney, useCart } from "@/context/CartContext";
 
 export default function CartSuggestions() {
+  const products = useCatalog();
   const { items, addItem } = useCart();
 
   const inCart = new Set(items.map((item) => item.productId));

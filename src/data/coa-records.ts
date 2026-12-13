@@ -1,4 +1,4 @@
-import { products } from "@/data/products";
+import type { Product } from "@/data/products";
 
 export interface CoaRecord {
   demo?: boolean;
@@ -17,7 +17,14 @@ const demoLaboratories = [
 ];
 const round = (value: number) => Math.round(value * 100) / 100;
 
-export const coaRecords: Record<string, CoaRecord> = Object.fromEntries(
+/**
+ * Placeholder COA records derived from the live catalogue (demo only).
+ * Real certificates come from WooCommerce (`ee.coa_url`) and win over these.
+ */
+export function createCoaRecords(
+  products: Product[],
+): Record<string, CoaRecord> {
+  return Object.fromEntries(
   products.flatMap((product, productIndex) =>
     (product.variants || []).map((variant, variantIndex) => {
       const index = productIndex * 7 + variantIndex;
@@ -63,4 +70,5 @@ export const coaRecords: Record<string, CoaRecord> = Object.fromEntries(
       return [`${product.slug}:${variant.id}`, record];
     }),
   ),
-);
+  );
+}

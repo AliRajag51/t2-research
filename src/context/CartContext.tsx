@@ -6,43 +6,61 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import type { ReactNode } from "react";
-import { PACK_OPTIONS, getPackPrice } from "@/data/product-detail-config";
 import type { Product, ProductVariant } from "@/data/products";
+import type { CartLine, CartView, ShippingOption } from "@/lib/cart-mapping";
+import { useCatalog } from "@/components/catalog/CatalogProvider";
 
-const STORAGE_KEY = "100-peptides-cart-v1";
-interface CartBatch { count: number; unitPrice: number }
+/* The cart lives in WooCommerce (Phase 5). This context only mirrors the cart
+   WooCommerce returns from /api/cart*: it never computes prices or totals.
+   Changes are sent one at a time, in click order. */
+
+const LEGACY_STORAGE_KEY = "100-peptides-cart-v1";
+
 export interface CartItem {
   key: string;
   productId: string;
+  /** WooCommerce id in the cart: variation id, or product id for simple products. */
   variantId: string;
   name: string;
   slug: string;
   image?: string;
   variantLabel: string;
-  unitPrice: number;
-  maxStock: number | null;
-  batches: CartBatch[];
   quantity: number;
-  lineTotal: number;
+  /** Unit price from WooCommerce. */
   price: number;
-  packSize: number;
-  discountPercent: number;
+  /** Line subtotal from WooCommerce. */
+  lineTotal: number;
+  maxStock: number | null;
 }
-type CartItemBase = Omit<CartItem, "quantity" | "lineTotal" | "price" | "packSize" | "discountPercent">;
+
 interface CartContextValue {
   items: CartItem[];
   isOpen: boolean;
   hydrated: boolean;
-  addItem: (product: Product, variant: ProductVariant, quantity?: number, options?: { packSize?: number }) => void;
-  removeItem: (key: string) => void;
-  updateQuantity: (key: string, quantity: number) => void;
-  clearCart: () => void;
+  busy: boolean;
+  error: string | null;
+  clearError: () => void;
+  addItem: (product: Product, variant: ProductVariant, quantity?: number) => Promise<boolean>;
+  removeItem: (key: string) => Promise<boolean>;
+  updateQuantity: (key: string, quantity: number) => Promise<boolean>;
+  clearCart: () => Promise<boolean>;
+  /** Choose one of the shipping rates WooCommerce offered. */
+  selectShipping: (option: ShippingOption) => Promise<boolean>;
+  /** Re-read the cart from WooCommerce (e.g. after an order). */
+  refresh: () => Promise<boolean>;
+  shippingOptions: ShippingOption[];
+  paymentMethods: string[];
   openCart: () => void;
   closeCart: () => void;
   subtotal: number;
+  discount: number;
+  /** WooCommerce shipping for the cart, or null until WooCommerce has a rate. */
+  shipping: number | null;
+  total: number;
   itemCount: number;
   remaining: number;
   freeShippingProgress: number;
@@ -52,6 +70,7 @@ const CartContext = createContext<CartContextValue | null>(null);
 
 export const CART_SETTINGS = {
   currency: "USD",
+  /** Display only; must match the WooCommerce free-shipping minimum ($150 on staging). */
   freeShippingThreshold: 150,
 };
 
@@ -62,286 +81,155 @@ export function formatCartMoney(value: number) {
   }).format(Number(value) || 0);
 }
 
-const round = (value: number) => Math.round(value * 100) / 100;
+type ApiReply = { ok: true; cart: CartView } | { ok: false; error: string };
 
-function calculateItem(item: CartItemBase): CartItem {
-  const quantity = item.batches.reduce((sum, batch) => sum + batch.count, 0);
-  const lineTotal = round(
-    item.batches.reduce((sum, batch) => sum + batch.count * batch.unitPrice, 0),
-  );
-
-  return {
-    ...item,
-    quantity,
-    lineTotal,
-    price: quantity ? lineTotal / quantity : 0,
-    packSize: 1,
-    discountPercent: 0,
-  };
-}
-
-function normalizeCartItem(product: Product, variant: ProductVariant, quantity = 1, options: { packSize?: number } = {}) {
-  if (!product?.id || !variant?.id) {
-    throw new Error("A valid product and variant are required.");
+async function callCart(method: string, url: string, body?: unknown): Promise<ApiReply> {
+  try {
+    const response = await fetch(url, {
+      method,
+      headers: body ? { "content-type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+      cache: "no-store",
+      credentials: "same-origin",
+    });
+    const data = (await response.json()) as ApiReply;
+    if (data && typeof data === "object" && "ok" in data) return data;
+  } catch {
+    // fall through
   }
-
-  const packSize = Math.max(1, Math.floor(Number(options.packSize) || 1));
-  const pack = PACK_OPTIONS.find((item) => item.quantity === packSize);
-
-  if (packSize !== 1 && !pack) {
-    throw new Error("Invalid pack selection.");
-  }
-
-  const unitPrice = Number(variant.price);
-
-  if (!Number.isFinite(unitPrice) || unitPrice < 0) {
-    throw new Error("A valid product price is required.");
-  }
-
-  const stock =
-    variant.stock == null ? null : Math.max(0, Number(variant.stock));
-
-  if (variant.inStock === false || stock === 0) {
-    throw new Error("This product is out of stock.");
-  }
-
-  const packCount = Math.max(1, Math.floor(Number(quantity) || 1));
-  const bottleCount = packSize * packCount;
-
-  if (stock != null && bottleCount > stock) {
-    throw new Error("Selected quantity exceeds available stock.");
-  }
-
-  const discountedPrice =
-    getPackPrice(unitPrice, packSize, pack?.discountPercent ?? 0) / packSize;
-
-  return calculateItem({
-    key: `${product.id}:${variant.id}`,
-    productId: product.id,
-    variantId: variant.id,
-    name: product.name,
-    slug: product.slug,
-    image: product.image,
-    variantLabel: variant.label,
-    unitPrice,
-    maxStock: stock,
-    batches: [{ count: bottleCount, unitPrice: discountedPrice }],
-  });
-}
-
-function restoreCart(saved: CartItem[]) {
-  const merged = new Map<string, CartItem>();
-
-  for (const item of saved) {
-    if (!item?.productId || !item?.variantId) continue;
-
-    const key = `${item.productId}:${item.variantId}`;
-    const packSize = Math.max(1, Number(item.packSize) || 1);
-    const quantity = Math.max(0, Math.floor(Number(item.quantity) || 0));
-
-    const batches = Array.isArray(item.batches)
-      ? item.batches
-          .filter(
-            (batch) =>
-              Number(batch.count) > 0 &&
-              Number.isFinite(Number(batch.unitPrice)) &&
-              Number(batch.unitPrice) >= 0,
-          )
-          .map((batch) => ({
-            count: Math.floor(Number(batch.count)),
-            unitPrice: Number(batch.unitPrice),
-          }))
-      : quantity > 0
-        ? [
-            {
-              count: quantity * packSize,
-              unitPrice: Number(item.price || 0) / packSize,
-            },
-          ]
-        : [];
-
-    if (!batches.length) continue;
-
-    const previous = merged.get(key);
-    const variantLabel = String(item.variantLabel || "").split(" · ")[0];
-
-    const base = {
-      ...item,
-      key,
-      variantLabel,
-      unitPrice: Number(item.unitPrice) || 0,
-      maxStock:
-        item.maxStock == null
-          ? null
-          : Number(item.maxStock) *
-            (Array.isArray(item.batches) ? 1 : packSize),
-    };
-
-    merged.set(
-      key,
-      calculateItem({
-        ...(previous || base),
-        batches: [...(previous?.batches || []), ...batches],
-      }),
-    );
-  }
-
-  return [...merged.values()];
+  return { ok: false, error: "The cart could not be reached. Please try again." };
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
+  const products = useCatalog();
+  const [cart, setCart] = useState<CartView | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [pending, setPending] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
 
-  useEffect(() => {
-    try {
-      const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      if (Array.isArray(saved)) setItems(restoreCart(saved as CartItem[]));
-    } catch {
-      setItems([]);
-    } finally {
-      setHydrated(true);
-    }
+  const run = useCallback((method: string, url: string, body?: unknown) => {
+    setPending((n) => n + 1);
+    const task = queue.current.then(async () => {
+      const reply = await callCart(method, url, body);
+      if (reply.ok) {
+        setCart(reply.cart);
+        setError(reply.cart.notices[0] ?? null);
+      } else {
+        setError(reply.error);
+      }
+      return reply.ok;
+    });
+    queue.current = task.catch(() => undefined);
+    return task.finally(() => setPending((n) => n - 1));
   }, []);
 
   useEffect(() => {
-    if (!hydrated) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      localStorage.removeItem(LEGACY_STORAGE_KEY); // pre-WooCommerce browser cart
     } catch {}
-  }, [items, hydrated]);
+    void run("GET", "/api/cart").finally(() => setHydrated(true));
+  }, [run]);
+
+  const byWooId = useMemo(() => {
+    const map = new Map<string, { product: Product; variant: ProductVariant }>();
+    for (const product of products)
+      for (const variant of product.variants ?? []) map.set(variant.id, { product, variant });
+    return map;
+  }, [products]);
+
+  const items = useMemo<CartItem[]>(
+    () =>
+      (cart?.items ?? []).map((line: CartLine) => {
+        const match = byWooId.get(line.id);
+        const product = match?.product;
+        return {
+          key: line.key,
+          productId: product?.id ?? line.id,
+          variantId: line.id,
+          name: line.name,
+          slug: line.slug || product?.slug || "",
+          image: line.image ?? product?.image,
+          // Simple products carry no variation attributes in the Woo cart.
+          variantLabel: line.variantLabel || match?.variant.label || "",
+          quantity: line.quantity,
+          price: line.price,
+          lineTotal: line.lineTotal,
+          maxStock: line.maxQuantity,
+        };
+      }),
+    [cart, byWooId],
+  );
 
   const addItem = useCallback(
-    (product: Product, variant: ProductVariant, quantity = 1, options: { packSize?: number } = {}) => {
-      const incoming = normalizeCartItem(product, variant, quantity, options);
-
-      setItems((current) => {
-        const previous = current.find((item) => item.key === incoming.key);
-
-        if (!previous) return [...current, incoming];
-
-        const remaining =
-          previous.maxStock == null
-            ? Infinity
-            : Math.max(0, previous.maxStock - previous.quantity);
-
-        const count = Math.min(incoming.quantity, remaining);
-        if (count < 1) return current;
-
-        return current.map((item) => {
-          if (item.key !== incoming.key) return item;
-
-          return calculateItem({
-            ...item,
-            maxStock: incoming.maxStock,
-            batches: [...item.batches, { ...incoming.batches[0], count }],
-          });
-        });
-      });
-
+    async (_product: Product, variant: ProductVariant, quantity = 1) => {
+      const id = Number(variant?.id);
+      if (!Number.isInteger(id) || id < 1) {
+        setError("This product cannot be added right now.");
+        return false;
+      }
       setIsOpen(true);
+      return run("POST", "/api/cart/items", {
+        id,
+        quantity: Math.min(99, Math.max(1, Math.floor(quantity) || 1)),
+      });
     },
-    [],
+    [run],
   );
 
-  const removeItem = useCallback((key: string) => {
-    setItems((current) => current.filter((item) => item.key !== key));
-  }, []);
-
-  const updateQuantity = useCallback((key: string, quantity: number) => {
-    setItems((current) =>
-      current.flatMap((item) => {
-        if (item.key !== key) return [item];
-
-        const next = Math.floor(Number(quantity));
-        if (!Number.isFinite(next)) return [item];
-        if (next < 1) return [];
-
-        if (next > item.quantity) {
-          const count = Math.min(
-            next - item.quantity,
-            item.maxStock == null
-              ? Infinity
-              : Math.max(0, item.maxStock - item.quantity),
-          );
-
-          if (count < 1) return [item];
-
-          return [
-            calculateItem({
-              ...item,
-              batches: [...item.batches, { count, unitPrice: item.unitPrice }],
-            }),
-          ];
-        }
-
-        let toRemove = item.quantity - next;
-        const batches = item.batches.map((batch) => ({ ...batch }));
-
-        for (let i = batches.length - 1; i >= 0 && toRemove > 0; i--) {
-          const removed = Math.min(batches[i].count, toRemove);
-          batches[i].count -= removed;
-          toRemove -= removed;
-        }
-
-        return [
-          calculateItem({
-            ...item,
-            batches: batches.filter((batch) => batch.count > 0),
-          }),
-        ];
+  const updateQuantity = useCallback(
+    (key: string, quantity: number) =>
+      run("PATCH", "/api/cart/items", {
+        key,
+        quantity: Math.min(99, Math.max(0, Math.floor(quantity) || 0)),
       }),
-    );
-  }, []);
-
-  const clearCart = useCallback(() => setItems([]), []);
+    [run],
+  );
+  const removeItem = useCallback((key: string) => run("DELETE", "/api/cart/items", { key }), [run]);
+  const clearCart = useCallback(() => run("DELETE", "/api/cart"), [run]);
+  const selectShipping = useCallback(
+    (option: ShippingOption) =>
+      run("POST", "/api/checkout/shipping", { packageId: option.packageId, rateId: option.rateId }),
+    [run],
+  );
+  const refresh = useCallback(() => run("GET", "/api/cart"), [run]);
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
+  const clearError = useCallback(() => setError(null), []);
 
-  const subtotal = round(items.reduce((sum, item) => sum + item.lineTotal, 0));
-
-  const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
-
+  const subtotal = cart?.subtotal ?? 0;
+  const shipping = cart?.shipping ?? null;
   const remaining = Math.max(0, CART_SETTINGS.freeShippingThreshold - subtotal);
-
-  const freeShippingProgress = Math.min(
-    100,
-    (subtotal / CART_SETTINGS.freeShippingThreshold) * 100,
-  );
 
   const value = useMemo(
     () => ({
       items,
       isOpen,
       hydrated,
+      busy: pending > 0,
+      error,
+      clearError,
       addItem,
       removeItem,
       updateQuantity,
       clearCart,
+      selectShipping,
+      refresh,
+      shippingOptions: cart?.shippingOptions ?? [],
+      paymentMethods: cart?.paymentMethods ?? [],
       openCart,
       closeCart,
       subtotal,
-      itemCount,
+      discount: cart?.discount ?? 0,
+      shipping,
+      total: cart?.total ?? 0,
+      itemCount: cart?.itemCount ?? 0,
       remaining,
-      freeShippingProgress,
-      qualifiesForFreeShipping: remaining <= 0,
+      freeShippingProgress: Math.min(100, (subtotal / CART_SETTINGS.freeShippingThreshold) * 100),
+      qualifiesForFreeShipping: items.length > 0 && (shipping != null ? shipping === 0 : remaining <= 0),
     }),
-    [
-      items,
-      isOpen,
-      hydrated,
-      addItem,
-      removeItem,
-      updateQuantity,
-      clearCart,
-      openCart,
-      closeCart,
-      subtotal,
-      itemCount,
-      remaining,
-      freeShippingProgress,
-    ],
+    [items, isOpen, hydrated, pending, error, clearError, addItem, removeItem, updateQuantity, clearCart, selectShipping, refresh, openCart, closeCart, subtotal, cart, shipping, remaining],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

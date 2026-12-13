@@ -6,7 +6,29 @@ import "./src/env";
 
 import type { NextConfig } from "next";
 
+/** Product images come from the WooCommerce media library (same host only). */
+function wordPressImagePatterns(): NonNullable<NextConfig["images"]>["remotePatterns"] {
+  const raw = process.env.WOOCOMMERCE_URL;
+  if (!raw) return [];
+  try {
+    const url = new URL(raw);
+    return [
+      {
+        protocol: url.protocol === "http:" ? "http" : "https",
+        hostname: url.hostname,
+        port: url.port,
+        pathname: "/wp-content/uploads/**",
+      },
+    ];
+  } catch {
+    return [];
+  }
+}
+
 const config: NextConfig = {
+  images: {
+    remotePatterns: wordPressImagePatterns(),
+  },
   async redirects() {
     return [
       // {

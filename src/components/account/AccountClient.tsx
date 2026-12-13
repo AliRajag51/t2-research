@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -20,7 +20,8 @@ import {
   UserRound,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { coaRecords } from "@/data/coa-records";
+import { createCoaRecords } from "@/data/coa-records";
+import { useCatalog } from "@/components/catalog/CatalogProvider";
 import type { AccountUser } from "@/lib/local-account";
 
 interface AccountOrderItem {
@@ -571,6 +572,8 @@ function Orders({ orders }: { orders: AccountOrder[] }) {
   );
 }
 function Downloads({ orders }: { orders: AccountOrder[] }) {
+  const products = useCatalog();
+  const coaRecords = useMemo(() => createCoaRecords(products), [products]);
   const docs: { key: string; name: string; lot: string; url: string }[] = [],
     seen = new Set<string>();
   for (const order of orders)

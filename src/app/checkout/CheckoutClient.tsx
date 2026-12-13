@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import type { ChangeEvent, InputHTMLAttributes } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  Banknote,
   ArrowLeft,
   ArrowRight,
   Check,
@@ -20,9 +22,14 @@ import {
   Truck,
 } from "lucide-react";
 import { CART_SETTINGS, formatCartMoney, useCart } from "@/context/CartContext";
+
+/* The form lives here; WooCommerce validates it, prices the order, creates it and
+   sends the emails (POST /api/checkout/place → Store API checkout). */
+const PAYMENT_LABELS: Record<string, { title: string; description: string }> = {
+  cod: { title: "Cash on delivery", description: "Pay with cash when your order is delivered." },
+};
 import FreeShippingProgress from "@/components/cart/FreeShippingProgress";
 
-const STANDARD_SHIPPING_ESTIMATE = 10; // Replace with your actual shipping estimate.
 const US_STATES =
   "AL:Alabama,AK:Alaska,AZ:Arizona,AR:Arkansas,CA:California,CO:Colorado,CT:Connecticut,DE:Delaware,FL:Florida,GA:Georgia,HI:Hawaii,ID:Idaho,IL:Illinois,IN:Indiana,IA:Iowa,KS:Kansas,KY:Kentucky,LA:Louisiana,ME:Maine,MD:Maryland,MA:Massachusetts,MI:Michigan,MN:Minnesota,MS:Mississippi,MO:Missouri,MT:Montana,NE:Nebraska,NV:Nevada,NH:New Hampshire,NJ:New Jersey,NM:New Mexico,NY:New York,NC:North Carolina,ND:North Dakota,OH:Ohio,OK:Oklahoma,OR:Oregon,PA:Pennsylvania,RI:Rhode Island,SC:South Carolina,SD:South Dakota,TN:Tennessee,TX:Texas,UT:Utah,VT:Vermont,VA:Virginia,WA:Washington,WV:West Virginia,WI:Wisconsin,WY:Wyoming,DC:District of Columbia"
     .split(",")
@@ -101,8 +108,22 @@ function SectionHeading({
 }
 
 export default function CheckoutClient() {
-  const { items, hydrated, subtotal, itemCount, qualifiesForFreeShipping } =
-    useCart();
+  const router = useRouter();
+  const {
+    items,
+    hydrated,
+    subtotal,
+    shipping,
+    total,
+    shippingOptions,
+    paymentMethods,
+    selectShipping,
+    refresh,
+    busy,
+  } = useCart();
+  const [placing, setPlacing] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const paymentMethod = paymentMethods.includes("cod") ? "cod" : null;
   const [form, setForm] = useState({
     email: "",
     firstName: "",
@@ -118,16 +139,15 @@ export default function CheckoutClient() {
   });
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [consent, setConsent] = useState(false);
-  const [reviewed, setReviewed] = useState(false);
-  const shippingEstimate = qualifiesForFreeShipping
-    ? 0
-    : STANDARD_SHIPPING_ESTIMATE;
-  const estimatedTotal = subtotal + shippingEstimate;
+  // WooCommerce calculates shipping and the total; nothing is computed here.
+  const shippingText =
+    shipping == null ? "Calculated at checkout" : shipping === 0 ? "FREE" : formatCartMoney(shipping);
+  const estimatedTotal = shipping == null ? subtotal : total;
   const update = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = event.target;
     setForm((previous) => ({ ...previous, [name]: value }));
     setErrors((previous) => ({ ...previous, [name]: undefined }));
-    setReviewed(false);
+    setSubmitError(null);
   };
   const validate = () => {
     const next: Record<string, string> = {};
@@ -151,10 +171,38 @@ export default function CheckoutClient() {
     setErrors(next);
     if (Object.keys(next).length) {
       document.getElementById(Object.keys(next)[0])?.focus();
-      setReviewed(false);
+      return false;
+    }
+    return true;
+  };
+
+  const placeOrder = async () => {
+    if (placing || !validate()) return;
+    if (!paymentMethod) {
+      setSubmitError("No payment method is available right now. Please try again later.");
       return;
     }
-    setReviewed(true);
+    setPlacing(true);
+    setSubmitError(null);
+    try {
+      const response = await fetch("/api/checkout/place", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ ...form, paymentMethod, consent }),
+      });
+      const result = (await response.json()) as { ok: boolean; error?: string };
+      if (!result.ok) {
+        setSubmitError(result.error ?? "The order could not be placed. Please try again.");
+        setPlacing(false);
+        return;
+      }
+      await refresh(); // WooCommerce emptied the cart
+      router.push("/order-confirmation");
+    } catch {
+      setSubmitError("The store could not be reached. Your order was not placed; please try again.");
+      setPlacing(false);
+    }
   };
 
   return (
@@ -392,29 +440,67 @@ export default function CheckoutClient() {
                   icon={Truck}
                   step="03"
                   title="Delivery method"
-                  subtitle="Shipping is an estimate until carrier rates are connected."
+                  subtitle="Rates come from our store and update with your cart."
                 />
-                <div className="border-primary/30 flex items-center gap-4 rounded-2xl border bg-[#FCF9FC] p-4">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-[#29232D]">
-                      Standard tracked shipping
-                    </p>
-                    <p className="mt-1 text-xs text-[#817586]">
-                      US delivery · estimated rate
-                    </p>
-                  </div>
-                  <strong className="text-primary text-sm">
-                    {qualifiesForFreeShipping
-                      ? "FREE"
-                      : formatCartMoney(shippingEstimate)}
-                  </strong>
+                <div className="space-y-3" role="radiogroup" aria-label="Shipping method">
+                  {shippingOptions.length === 0 && (
+                    <p className="text-sm text-[#817586]">Shipping options will appear once your cart is loaded.</p>
+                  )}
+                  {shippingOptions.map((option) => (
+                    <label
+                      key={option.rateId}
+                      className={`flex cursor-pointer items-center gap-4 rounded-2xl border p-4 ${option.selected ? "border-primary/30 bg-[#FCF9FC]" : "border-[#EEE6EF] bg-white"}`}
+                    >
+                      <input
+                        type="radio"
+                        name="shipping-rate"
+                        checked={option.selected}
+                        disabled={busy || placing}
+                        onChange={() => void selectShipping(option)}
+                        className="size-4 accent-[#55205F]"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-[#29232D]">{option.name}</p>
+                        <p className="mt-1 text-xs text-[#817586]">US delivery</p>
+                      </div>
+                      <strong className="text-primary text-sm">
+                        {option.price === 0 ? "FREE" : formatCartMoney(option.price)}
+                      </strong>
+                    </label>
+                  ))}
                 </div>
                 <p className="mt-3 text-xs leading-relaxed text-[#817586]">
                   Free shipping applies at{" "}
                   {formatCartMoney(CART_SETTINGS.freeShippingThreshold)}{" "}
-                  merchandise subtotal. Taxes and final shipping rates are not
-                  calculated yet.
+                  merchandise subtotal.
                 </p>
+              </section>
+              <section
+                aria-label="Payment"
+                className="rounded-[22px] border border-[#EEE6EF] p-5 sm:p-7"
+              >
+                <SectionHeading
+                  icon={Banknote}
+                  step="04"
+                  title="Payment"
+                  subtitle="No card details are needed."
+                />
+                {paymentMethod ? (
+                  <div className="border-primary/30 flex items-center gap-4 rounded-2xl border bg-[#FCF9FC] p-4">
+                    <Banknote size={20} className="text-primary shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-[#29232D]">
+                        {PAYMENT_LABELS[paymentMethod]?.title ?? paymentMethod}
+                      </p>
+                      <p className="mt-1 text-xs text-[#817586]">
+                        {PAYMENT_LABELS[paymentMethod]?.description}
+                      </p>
+                    </div>
+                    <Check size={16} className="text-primary shrink-0" />
+                  </div>
+                ) : (
+                  <p className="text-sm text-[#817586]">No payment method is available right now.</p>
+                )}
               </section>
               <section
                 aria-label="Research acknowledgement"
@@ -428,7 +514,7 @@ export default function CheckoutClient() {
                     onChange={(event) => {
                       setConsent(event.target.checked);
                       setErrors((old) => ({ ...old, consent: undefined }));
-                      setReviewed(false);
+                      setSubmitError(null);
                     }}
                     className="mt-1 size-4 accent-[#55205F]"
                   />
@@ -445,25 +531,25 @@ export default function CheckoutClient() {
                 )}
                 <button
                   type="button"
-                  onClick={validate}
-                  className="group relative mt-6 flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-[linear-gradient(110deg,var(--color-primary),var(--color-secondary))] px-5 text-sm font-semibold text-white shadow-md transition-all duration-500 ease-out hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.98]"
+                  onClick={() => void placeOrder()}
+                  disabled={placing || busy}
+                  className="group relative mt-6 flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-[linear-gradient(110deg,var(--color-primary),var(--color-secondary))] px-5 text-sm font-semibold text-white shadow-md transition-all duration-500 ease-out enabled:hover:-translate-y-0.5 enabled:hover:shadow-lg disabled:cursor-wait disabled:opacity-70"
                 >
                   <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(110deg,var(--color-primary-dark),var(--color-primary))] opacity-0 transition-opacity duration-500 ease-in-out group-hover:opacity-100" />
-
-                  <span className="relative z-10">Review checkout details</span>
-
+                  <span className="relative z-10">
+                    {placing ? "Placing your order…" : `Place order · ${formatCartMoney(estimatedTotal)}`}
+                  </span>
                   <ArrowRight
                     size={17}
                     className="relative z-10 transition-transform duration-300 ease-out group-hover:translate-x-1"
                   />
                 </button>
-                {reviewed && (
+                {submitError && (
                   <p
-                    role="status"
-                    className="mt-4 flex items-start gap-2 rounded-xl border border-[#CBE5D3] bg-[#F1FAF3] p-3 text-xs leading-relaxed text-[#246B43]"
+                    role="alert"
+                    className="mt-4 rounded-xl border border-red-100 bg-red-50 p-3 text-xs leading-relaxed font-medium text-red-700"
                   >
-                    <Check size={16} className="shrink-0" /> Details validated
-                    locally. Payment and order submission are not connected yet.
+                    {submitError}
                   </p>
                 )}
               </section>
@@ -526,11 +612,9 @@ export default function CheckoutClient() {
                     </dd>
                   </div>
                   <div className="flex justify-between text-[#817586]">
-                    <dt>Estimated shipping</dt>
+                    <dt>Shipping</dt>
                     <dd className="font-semibold text-[#29232D]">
-                      {qualifiesForFreeShipping
-                        ? "FREE"
-                        : formatCartMoney(shippingEstimate)}
+                      {shippingText}
                     </dd>
                   </div>
                   <div className="flex justify-between text-[#817586]">
@@ -550,13 +634,14 @@ export default function CheckoutClient() {
                 </div>
                 <button
                   type="button"
-                  disabled
-                  className="flex h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-full bg-[#D4CBD6] text-sm font-semibold text-white"
+                  onClick={() => void placeOrder()}
+                  disabled={placing || busy}
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(110deg,var(--color-primary),var(--color-secondary))] text-sm font-semibold text-white shadow-md transition-opacity hover:opacity-95 disabled:cursor-wait disabled:opacity-70"
                 >
-                  <LockKeyhole size={16} /> Continue to secure payment
+                  <LockKeyhole size={16} /> {placing ? "Placing your order…" : "Place order"}
                 </button>
                 <p className="flex items-center justify-center gap-2 text-sm text-[#96899A]">
-                  <ShieldCheck size={14} /> No payment is collected on this page
+                  <ShieldCheck size={14} /> Pay with cash when your order is delivered
                 </p>
               </div>
             </aside>

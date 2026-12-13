@@ -43,21 +43,9 @@ function EmptyCart() {
 }
 
 export default function CartPageClient() {
-  const { items, itemCount, subtotal, hydrated, clearCart } = useCart();
+  const { items, itemCount, subtotal, discount, shipping, total, hydrated, clearCart } = useCart();
 
   const hasItems = hydrated && items.length > 0;
-
-  const bundleSavings = items.reduce((total, item) => {
-    const packSize = Number(item.packSize) || 1;
-    const unitPrice = Number(item.unitPrice);
-
-    if (!Number.isFinite(unitPrice)) return total;
-
-    const regularPackPrice = unitPrice * packSize;
-    const packPrice = Number(item.price) || 0;
-
-    return total + Math.max(0, regularPackPrice - packPrice) * item.quantity;
-  }, 0);
 
   return (
     <main className="min-h-screen bg-white pt-6 sm:pt-8 pb-12 lg:pb-16">
@@ -207,15 +195,15 @@ export default function CartPageClient() {
                       </span>
                     </div>
 
-                    {bundleSavings > 0 && (
+                    {discount > 0 && (
                       <div className="flex items-center justify-between gap-4 text-primary">
                         <span className="flex items-center gap-2 font-medium">
                           <Sparkles size={15} strokeWidth={1.7} />
-                          Bundle Savings
+                          Discount
                         </span>
 
                         <span className="font-semibold">
-                          -{formatCartMoney(bundleSavings)}
+                          -{formatCartMoney(discount)}
                         </span>
                       </div>
                     )}
@@ -223,9 +211,15 @@ export default function CartPageClient() {
                     <div className="flex items-center justify-between gap-4">
                       <span className="text-muted">Shipping</span>
 
-                      <span className="text-right text-xs text-muted">
-                        Calculated at checkout
-                      </span>
+                      {shipping == null ? (
+                        <span className="text-right text-xs text-muted">
+                          Calculated at checkout
+                        </span>
+                      ) : (
+                        <span className="font-semibold text-secondary">
+                          {shipping === 0 ? "FREE" : formatCartMoney(shipping)}
+                        </span>
+                      )}
                     </div>
 
                     <div className="flex items-center justify-between gap-4">
@@ -244,13 +238,13 @@ export default function CartPageClient() {
                     </span>
 
                     <strong className="font-heading text-3xl font-bold tracking-tight text-primary">
-                      {formatCartMoney(subtotal)}
+                      {formatCartMoney(shipping == null ? subtotal : total)}
                     </strong>
                   </div>
 
                   {/* Checkout Button */}
                   <Link
-                    href={hasItems ? "/cart" : "/shop"}
+                    href={hasItems ? "/checkout" : "/shop"}
                     className="btn-primary group mt-6 w-full justify-center"
                   >
                     {hasItems ? "Proceed to Checkout" : "Explore Products"}
