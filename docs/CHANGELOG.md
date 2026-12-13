@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-14: Checkout and thank-you page moved back to WordPress (ADR-1 restored)
+- **Owner decision:** checkout and the thank-you page are on WordPress (WooCommerce's own pages, styled by NVM Headless Core). This reverses the on-site checkout form from earlier the same day. Cash on delivery stays the only payment method (no staging change).
+- **Functionality:** "Proceed to Checkout" (cart drawer and cart page) is a plain link to `/api/checkout`. The route checks the WooCommerce cart has items, mints Core's 120-second single-use handoff code (`nvm/v1/handoff-code`) and sends the browser (303) to WooCommerce's checkout, only if the URL is on the WOOCOMMERCE_URL host. WooCommerce takes the order and shows its thank-you page. Core's "Back to shop" links return through `/api/cart/adopt` (`nvm/v1/redeem-code`), which adopts WooCommerce's session or forgets the spent cart, then goes to a storefront path only. `/checkout` now redirects to `/api/checkout`; if the handoff fails the customer lands on `/cart?notice=empty|unavailable` with a message.
+- **Files added:** `src/server/wordpress/handoff.ts`, `src/app/api/checkout/route.ts`, `src/app/api/cart/adopt/route.ts`.
+- **Files modified:** `src/server/cart.ts` (`cartTokenForCheckout`, `adoptCartToken`), `src/app/checkout/page.tsx`, `src/app/cart/page.tsx`, `src/app/cart/CartPageClient.tsx`, `src/components/cart/CartDrawer.tsx`.
+- **No longer used (kept until the owner approves removal):** `src/app/checkout/CheckoutClient.tsx`, `src/app/api/checkout/place/route.ts`, `src/app/api/checkout/shipping/route.ts`, `src/server/order.ts`, `src/app/order-confirmation/page.tsx`, `placeOrder` in `src/server/cart.ts`.
+- **Testing:** tsc clean, ESLint 0 errors, unit tests pass. **Not verified live:** the staging WordPress host stopped answering during this change (home 403; `/wp-login.php` and `/wp-json/*` return Hostinger's "This Page Does Not Exist"). The same handoff code passed live tests earlier on 2026-12-14 (orders #86, #87).
+
 ## 2026-12-14: Track Order connected to WooCommerce
 - **Functionality:** `/track-order` looked up 3 hardcoded demo orders; it now looks up real WooCommerce orders by order number + billing email through NVM Headless Core (`nvm/v1/track-order`). Shows WooCommerce status, date, total and items in the existing design; status mapped to the progress steps (pending/on-hold → Order Placed, processing → Packed, completed → Shipped; cancelled/refunded/failed show no timeline). No carrier tracking (WooCommerce has none).
 - **Files added:** `src/app/api/track-order/route.ts` (same-origin, Zod, per-visitor limit 10 per 10 min on top of Core's per order+email throttle; one "not found" answer for unknown number and wrong email).

@@ -1,10 +1,7 @@
-import CheckoutClient from "./CheckoutClient";
+import { redirect } from "next/navigation";
 
-export const metadata = {
-  title: "Checkout | T2 Research Labs",
-  description: "Review your research cart and enter delivery details.",
-};
-
+/* Checkout and the thank-you page live on WordPress (WooCommerce's own checkout,
+   styled by NVM Headless Core). Old links to /checkout hand the cart over there. */
 export default function CheckoutPage() {
-  return <CheckoutClient />;
+  redirect("/api/checkout");
 }

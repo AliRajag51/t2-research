@@ -63,6 +63,8 @@ _Last updated: 2026-12-14_
 10. **Webhook target for Phase 4:** staging WordPress cannot reach `localhost`. Use a Vercel Preview URL (needs `.env` vars on Vercel Preview) or rely on the hourly refresh locally.
 
 ## Known issues
+- **Staging WordPress unreachable (2026-12-14):** home returns 403, `/wp-login.php` and `/wp-json/*` return Hostinger's "This Page Does Not Exist". Check the site in Hostinger hPanel (Websites list, domain still connected?).
+- The on-site checkout files (`CheckoutClient.tsx`, `/api/checkout/place`, `/api/checkout/shipping`, `src/server/order.ts`, `/order-confirmation`) are unused since checkout moved back to WordPress; removal awaits owner approval.
 - Catalogue, cart and checkout run on WooCommerce; accounts are still local (account phase). The storefront cannot yet show order details itself; customers get WooCommerce's emails.
 - Core frontend URL is `http://localhost:3000` (local testing). Must change to the Vercel Preview/production URL before those are tested.
 - Coupons are supported by WooCommerce but the storefront has no coupon field yet; customers can enter one on the WooCommerce checkout page (Phase 6).
@@ -73,6 +75,7 @@ _Last updated: 2026-12-14_
 - Heavy frontend dependency set (`PERFORMANCE_OPTIMIZATION.md`).
 
 ## Latest technical decisions
+- **Checkout and thank-you page on WordPress (ADR-1 restored, 2026-12-14):** "Proceed to Checkout" → `/api/checkout` → Core handoff → WooCommerce checkout (Cash on delivery) → WooCommerce thank-you page → "Back to shop" → `/api/cart/adopt`. Implemented; live test pending (staging host unreachable during the change).
 - ~~Hosted WooCommerce checkout via single-use handoff (ADR-1)~~ superseded 2026-12-14 by the owner: on-site checkout form, WooCommerce Store API checkout processes the order. Implemented. Future card gateways must support the WooCommerce block/Store API checkout.
 - Store API for catalogue and cart; no GraphQL (ADR-2). Proposed.
 - Route Handlers instead of tRPC (ADR-3). Proposed.

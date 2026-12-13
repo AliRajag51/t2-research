@@ -151,6 +151,29 @@ function send(change: CartChange, token: string) {
   }
 }
 
+/**
+ * For the checkout handoff: the current Cart-Token if WooCommerce confirms the cart
+ * has items, otherwise null. The cookie is refreshed with any rotated token.
+ */
+export async function cartTokenForCheckout(): Promise<string | null> {
+  const secret = cartKey();
+  const token = await readToken(secret);
+  if (!token) return null;
+  const reply = await storeCartCall("GET", "cart", token);
+  if (rejectedToken(reply)) {
+    await writeToken(null, secret);
+    return null;
+  }
+  if (reply.status !== 200) throw new CustomerFacingError("The cart could not be loaded.", 502);
+  await writeToken(reply.token, secret);
+  return toView(reply).items.length && reply.token ? reply.token : null;
+}
+
+/** After the return from WooCommerce: keep the session it reports, or forget the cart. */
+export async function adoptCartToken(token: string | null) {
+  await writeToken(token, cartKey());
+}
+
 /** Applies one change in WooCommerce and returns WooCommerce's resulting cart. */
 export async function changeCart(change: CartChange): Promise<CartView> {
   const secret = cartKey();

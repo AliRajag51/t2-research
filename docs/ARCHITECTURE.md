@@ -34,7 +34,9 @@ Browser ──HTTPS──>  │ Pages (RSC, static + ISR)   Route Handlers / Ser
 
 ## 3. Architecture decisions (ADRs)
 
-**ADR-1 (superseded 2026-12-14 by the owner): the checkout form is on the Next.js site and WooCommerce's Store API checkout processes it (validation, totals, order, emails). Implemented with Cash on delivery. A future card gateway must support WooCommerce's block/Store API checkout. The original proposal follows for history.**
+**ADR-1 restored later on 2026-12-14 by the owner: checkout and the thank-you page are WooCommerce's own pages on WordPress, reached through Core's single-use handoff (`/api/checkout`) and left through `/api/cart/adopt`. Implemented. The intermediate decision follows.**
+
+**ADR-1 (superseded 2026-12-14 by the owner, then restored the same day): the checkout form is on the Next.js site and WooCommerce's Store API checkout processes it (validation, totals, order, emails). Implemented with Cash on delivery. A future card gateway must support WooCommerce's block/Store API checkout. The original proposal follows for history.**
 
 ~~ADR-1: hosted WooCommerce checkout through a handoff (recommended).~~
 The cart lives in the Store API from the first click. At checkout the server mints a single-use 120 s code, and the browser is 303-redirected to WooCommerce's own checkout page, skinned to match. *Why:* every WooCommerce gateway works there, including redirect/3-D Secure gateways and high-risk-merchant gateways that don't support headless processing. WooCommerce validates totals and stock and creates orders exactly once, and orders, emails and stock follow the native lifecycle. *Trade-off:* the checkout page is rendered by WordPress (one domain hop; use `checkout.<domain>` or `shop.<domain>`). *Alternative:* fully headless Store API `POST /checkout`, viable only if the chosen gateway documents Store API/Blocks payment support. Revisit in Phase 7.

@@ -42,7 +42,14 @@ function EmptyCart() {
   );
 }
 
-export default function CartPageClient() {
+const CHECKOUT_NOTICES = {
+  empty: "Your cart is empty, so there is nothing to check out yet.",
+  unavailable: "Checkout is unavailable right now. Please try again in a moment.",
+} as const;
+
+export type CheckoutNotice = keyof typeof CHECKOUT_NOTICES;
+
+export default function CartPageClient({ notice }: { notice?: CheckoutNotice }) {
   const { items, itemCount, subtotal, discount, shipping, total, hydrated, clearCart } = useCart();
 
   const hasItems = hydrated && items.length > 0;
@@ -104,6 +111,17 @@ export default function CartPageClient() {
           </div>
         </div>
       </section>
+
+      {notice && (
+        <div className="px-4 pt-5 sm:px-6 lg:px-8">
+          <p
+            role="alert"
+            className="mx-auto max-w-7xl rounded-xl border border-red-200 bg-red-50 px-4 py-3 font-sans text-sm text-red-700"
+          >
+            {CHECKOUT_NOTICES[notice]}
+          </p>
+        </div>
+      )}
 
       {/* Cart Content */}
       <section className="px-4 pt-7 sm:px-6 lg:px-8 lg:pt-9">
@@ -243,8 +261,9 @@ export default function CartPageClient() {
                   </div>
 
                   {/* Checkout Button */}
-                  <Link
-                    href={hasItems ? "/checkout" : "/shop"}
+                  {/* A full navigation when checking out: the route hands the cart to WooCommerce's checkout on WordPress. */}
+                  <a
+                    href={hasItems ? "/api/checkout" : "/shop"}
                     className="btn-primary group mt-6 w-full justify-center"
                   >
                     {hasItems ? "Proceed to Checkout" : "Explore Products"}
@@ -254,7 +273,7 @@ export default function CartPageClient() {
                       strokeWidth={1.8}
                       className="transition-transform duration-300 group-hover:translate-x-1"
                     />
-                  </Link>
+                  </a>
 
                   {/* Secure Note */}
                   <p className="mt-4 flex items-center justify-center gap-2 font-sans text-[11px] text-muted">

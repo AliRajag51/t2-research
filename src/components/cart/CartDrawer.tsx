@@ -243,13 +243,13 @@ export default function CartDrawer() {
                 </Link>
 
                 {items.length > 0 ? (
-                  <Link
-                    href="/checkout"
+                  <a
+                    href="/api/checkout"
                     onClick={closeCart}
                     className="btn-primary h-11 min-w-0 px-3 text-xs sm:h-11 sm:px-4 sm:text-sm"
                   >
                     Proceed to Checkout
-                  </Link>
+                  </a>
                 ) : (
                   <button
                     type="button"
