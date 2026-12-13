@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-14: Track Order connected to WooCommerce
+- **Functionality:** `/track-order` looked up 3 hardcoded demo orders; it now looks up real WooCommerce orders by order number + billing email through NVM Headless Core (`nvm/v1/track-order`). Shows WooCommerce status, date, total and items in the existing design; status mapped to the progress steps (pending/on-hold → Order Placed, processing → Packed, completed → Shipped; cancelled/refunded/failed show no timeline). No carrier tracking (WooCommerce has none).
+- **Files added:** `src/app/api/track-order/route.ts` (same-origin, Zod, per-visitor limit 10 per 10 min on top of Core's per order+email throttle; one "not found" answer for unknown number and wrong email).
+- **Files modified:** `src/app/track-order/page.tsx` (demo data removed), `src/server/request-guard.ts` (`allowRequest` rate limiter).
+- **Testing:** order #89 (processing) and #87 (on-hold, email case-insensitive) found; wrong email and unknown number → same 404; invalid input 400; cross-site 403; 11th rapid lookup 429; page 200 with no demo data; tsc clean, ESLint 0 errors, 20/20 unit tests. No staging changes.
+
 ## 2026-12-14: Phase 6 revised: checkout stays on the Next.js site; Cash on delivery only
 - **Owner decision:** customers must never see the WordPress layout. The checkout form is on the storefront; WooCommerce processes it (Store API checkout). Supersedes the hosted-checkout handoff (ADR-1) for now. Only **Cash on delivery**.
 - **Staging (Novamira group 82c5137488c3155e87a44fd60420ae5c):** Cash on delivery enabled (all shipping methods); Check payments disabled. Earlier settings unchanged (coming-soon off, Core frontend URL/paths).

@@ -42,6 +42,8 @@ _Last updated: 2026-12-14_
   - Staging: coming-soon off, Check payments on, Core frontend URL `http://localhost:3000`, Core page paths set.
   - Verified with test orders #86 and #87 (see CHANGELOG). Test orders #86–#89 can be trashed in WP Admin → WooCommerce → Orders.
 
+- Track Order (`/track-order`) shows real WooCommerce orders (order number + billing email, via NVM Headless Core). No carrier tracking yet.
+
 ## In progress
 - Phase 2 leftovers (owner): store address, timezone, real prices and stock.
 
