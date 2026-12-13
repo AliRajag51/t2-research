@@ -30,14 +30,14 @@ WooCommerce returns totals in minor units (`totals.total_price`, `currency_minor
 
 **Failures:** 4xx is shown to the user, with no retry. 409/lost token: one rebuild attempt. 5xx/timeout: "Cart temporarily unavailable"; the cookie is kept and nothing is retried in a loop.
 
-## 4. Checkout  _[2026-12-14: on-site form → `POST /api/checkout/place` → Store API `POST /checkout` (Cart-Token) → WooCommerce order → `/order-confirmation`. The hosted handoff below is superseded and was removed from the code.]_
+## 4. Checkout  _[Implemented 2026-12-14 (restored): the hosted handoff below. Checkout and the thank-you page are WooCommerce's own pages on WordPress, styled by NVM Headless Core. The on-site form tried earlier the same day was removed.]_
 
 1. User clicks Checkout → `GET /api/checkout` (a link, not a fetch).
 2. Server: rate-limit, read cart (must be non-empty per WooCommerce), mint a single-use 120 s code via bridge `POST /nvm/v1/handoff-code` (bridge key + Cart-Token + optional session).
 3. `303` → `https://<wp>/checkout/?nvm handoff code=<code>`. The bridge redeems the code, attaches the WooCommerce session/cart (and logs the customer in if signed in), and removes the code.
 4. WooCommerce checkout: billing/shipping fields, address validation, shipping methods, tax, coupons, payment method, order notes. **All validation and totals are server-side in WooCommerce.**
 5. Gateway processes payment → order created **once** (Woo's checkout nonce + draft order + gateway idempotency). Status set by the gateway (`processing`, `on-hold`, `pending`, `failed`).
-6. Thank-you page → bridge redirects back to `/order-confirmation?...` with a return code. `GET /api/cart/adopt` redeems it and clears the cart cookie **only** if WooCommerce confirms the order was placed.
+6. WooCommerce's thank-you page (on WordPress) shows the receipt. Its "Back to shop" link goes to `GET /api/cart/adopt?code=&to=`, which redeems the code, adopts WooCommerce's session or clears the cart cookie when the order was placed, and redirects to a storefront path.
 
 **Duplicate prevention:** single-use codes; Woo's checkout nonce and `order_awaiting_payment` session reuse the same pending order on retries; the payment webhook (not the redirect) marks orders paid.
 

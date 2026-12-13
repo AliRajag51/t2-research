@@ -1,11 +1,17 @@
 # Changelog
 
+## 2026-12-14: Domains and Headless Core set for the live storefront
+- **Domains (owner):** frontend `https://www.t2researchlabs.com` (Vercel), backend `https://t2researchlabs.com` (the former staging WordPress, moved to the domain; same plugins, products and bridge key).
+- **Backend change (owner-approved, production; Novamira group 7a404d896c8ad606dd81edf5a6c43735, 3 wp_options rows, restorable):** `nvm_bridge_frontend_url` `http://localhost:3000` → `https://www.t2researchlabs.com`; `nvm_bridge_extra_origins` = [`http://localhost:3000`] so local testing can still start a checkout; `nvm_bridge_checkout_skin` = yes (checkout and thank-you pages use Core's standalone template). Traffic owner left as WordPress.
+- **Local:** `.env.local` `WOOCOMMERCE_URL` → `https://t2researchlabs.com`.
+- **Testing:** Core health reports production_ready true, allowed origins www + localhost, skin on. Local cart → `/api/checkout` 303 → Core → skinned WooCommerce checkout with the cart; "Back to shop" → `t2researchlabs.com/?nvm-cart-return` → `https://www.t2researchlabs.com/api/cart/adopt?code=…` (always the live storefront). No order placed.
+
 ## 2026-12-14: Checkout and thank-you page moved back to WordPress (ADR-1 restored)
 - **Owner decision:** checkout and the thank-you page are on WordPress (WooCommerce's own pages, styled by NVM Headless Core). This reverses the on-site checkout form from earlier the same day. Cash on delivery stays the only payment method (no staging change).
 - **Functionality:** "Proceed to Checkout" (cart drawer and cart page) is a plain link to `/api/checkout`. The route checks the WooCommerce cart has items, mints Core's 120-second single-use handoff code (`nvm/v1/handoff-code`) and sends the browser (303) to WooCommerce's checkout, only if the URL is on the WOOCOMMERCE_URL host. WooCommerce takes the order and shows its thank-you page. Core's "Back to shop" links return through `/api/cart/adopt` (`nvm/v1/redeem-code`), which adopts WooCommerce's session or forgets the spent cart, then goes to a storefront path only. `/checkout` now redirects to `/api/checkout`; if the handoff fails the customer lands on `/cart?notice=empty|unavailable` with a message.
 - **Files added:** `src/server/wordpress/handoff.ts`, `src/app/api/checkout/route.ts`, `src/app/api/cart/adopt/route.ts`.
-- **Files modified:** `src/server/cart.ts` (`cartTokenForCheckout`, `adoptCartToken`), `src/app/checkout/page.tsx`, `src/app/cart/page.tsx`, `src/app/cart/CartPageClient.tsx`, `src/components/cart/CartDrawer.tsx`.
-- **No longer used (kept until the owner approves removal):** `src/app/checkout/CheckoutClient.tsx`, `src/app/api/checkout/place/route.ts`, `src/app/api/checkout/shipping/route.ts`, `src/server/order.ts`, `src/app/order-confirmation/page.tsx`, `placeOrder` in `src/server/cart.ts`.
+- **Files modified:** `src/server/cart.ts` (`cartTokenForCheckout`, `adoptCartToken`), `src/app/cart/page.tsx`, `src/app/cart/CartPageClient.tsx`, `src/components/cart/CartDrawer.tsx`.
+- **Removed (owner approved):** `src/app/checkout/CheckoutClient.tsx`, `src/app/checkout/page.tsx` (replaced by a `/checkout` → `/api/checkout` redirect in `next.config.ts`), `src/app/api/checkout/place/route.ts`, `src/app/api/checkout/shipping/route.ts`, `src/server/order.ts`, `src/app/order-confirmation/page.tsx`, `placeOrder` and the shipping-rate change in `src/server/cart.ts`, and `selectShipping`/`shippingOptions`/`paymentMethods` in `src/context/CartContext.tsx`. Shipping is chosen on WooCommerce's checkout.
 - **Testing:** tsc clean, ESLint 0 errors, unit tests pass. **Not verified live:** the staging WordPress host stopped answering during this change (home 403; `/wp-login.php` and `/wp-json/*` return Hostinger's "This Page Does Not Exist"). The same handoff code passed live tests earlier on 2026-12-14 (orders #86, #87).
 
 ## 2026-12-14: Track Order connected to WooCommerce

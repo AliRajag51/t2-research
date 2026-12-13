@@ -2,9 +2,13 @@
 
 _Last updated: 2026-12-14_
 
-## Staging backend
-- URL: `https://likely-darkred-hornet-34.hostingersite.com` (Hostinger). WordPress 7.2, PHP 8.3, WooCommerce 11.3.2, HPOS on, block checkout on.
-- AI access: MCP server `novamira-likely-darkred-h` (Novamira; local Claude Code config, not in the repo). Changes need owner approval in **Novamira → AI Activity** and are recorded there for 30 days (restorable).
+## Domains (owner, 2026-12-14)
+- **Frontend:** `https://www.t2researchlabs.com` (Vercel; DNS already points there).
+- **Backend:** `https://t2researchlabs.com` (Hostinger WordPress). This is the former staging install moved to the domain (same bridge key, plugins and 25 products); it is now the **production** backend, so changes to it follow the production-change rules. Local `.env.local` points at it.
+
+## Backend details
+- Former URL: `https://likely-darkred-hornet-34.hostingersite.com` (no longer answers). WordPress 7.2, PHP 8.3, WooCommerce 11.3.2, HPOS on, block checkout on.
+- AI access: MCP server `novamira-likely-darkred-h` (**still points at the old URL; needs updating to t2researchlabs.com**) (Novamira; local Claude Code config, not in the repo). Changes need owner approval in **Novamira → AI Activity** and are recorded there for 30 days (restorable).
 - Public Store API verified: `/wp-json/wc/store/v1/products` returns all 25 products.
 
 ## Completed
@@ -34,7 +38,7 @@ _Last updated: 2026-12-14_
   - Cart drawer, cart page and checkout summary show WooCommerce's prices, shipping and totals. Pack discounts removed (owner decision).
   - Verified end to end against staging (see CHANGELOG).
 
-- Phase 6 (same branch, not committed yet), **revised by owner decision**: checkout stays on the Next.js site.
+- Phase 6: **final owner decision (2026-12-14): checkout and the thank-you page are on WordPress** (hosted handoff, Cash on delivery). The on-site form below was built, then removed.
   - Form on `/checkout`; `POST /api/checkout/place` → WooCommerce Store API checkout creates the order; `/order-confirmation` shows it from WooCommerce. Cash on delivery only. Test orders #88 (API) and #89 (storefront).
   - Superseded (kept here for history):
   - `/api/checkout` → NVM Headless Core single-use code → WooCommerce checkout page (guest checkout; Check payments on staging) → "Back to shop" → `/api/cart/adopt` → `/order-confirmation`.
@@ -63,8 +67,8 @@ _Last updated: 2026-12-14_
 10. **Webhook target for Phase 4:** staging WordPress cannot reach `localhost`. Use a Vercel Preview URL (needs `.env` vars on Vercel Preview) or rely on the hourly refresh locally.
 
 ## Known issues
-- **Staging WordPress unreachable (2026-12-14):** home returns 403, `/wp-login.php` and `/wp-json/*` return Hostinger's "This Page Does Not Exist". Check the site in Hostinger hPanel (Websites list, domain still connected?).
-- The on-site checkout files (`CheckoutClient.tsx`, `/api/checkout/place`, `/api/checkout/shipping`, `src/server/order.ts`, `/order-confirmation`) are unused since checkout moved back to WordPress; removal awaits owner approval.
+- Core is set for the live storefront (frontend `https://www.t2researchlabs.com`, localhost kept as an extra origin, checkout skin on). "Back to shop" on WordPress always returns to www, also when testing locally. Traffic owner is still WordPress (switch after go-live so WordPress shop pages redirect to www).
+- `www.t2researchlabs.com` serves the old `main` build until PR #1 is merged; Vercel Production env vars must be set first.
 - Catalogue, cart and checkout run on WooCommerce; accounts are still local (account phase). The storefront cannot yet show order details itself; customers get WooCommerce's emails.
 - Core frontend URL is `http://localhost:3000` (local testing). Must change to the Vercel Preview/production URL before those are tested.
 - Coupons are supported by WooCommerce but the storefront has no coupon field yet; customers can enter one on the WooCommerce checkout page (Phase 6).

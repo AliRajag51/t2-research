@@ -11,7 +11,7 @@ import {
 } from "react";
 import type { ReactNode } from "react";
 import type { Product, ProductVariant } from "@/data/products";
-import type { CartLine, CartView, ShippingOption } from "@/lib/cart-mapping";
+import type { CartLine, CartView } from "@/lib/cart-mapping";
 import { useCatalog } from "@/components/catalog/CatalogProvider";
 
 /* The cart lives in WooCommerce (Phase 5). This context only mirrors the cart
@@ -49,11 +49,8 @@ interface CartContextValue {
   updateQuantity: (key: string, quantity: number) => Promise<boolean>;
   clearCart: () => Promise<boolean>;
   /** Choose one of the shipping rates WooCommerce offered. */
-  selectShipping: (option: ShippingOption) => Promise<boolean>;
   /** Re-read the cart from WooCommerce (e.g. after an order). */
   refresh: () => Promise<boolean>;
-  shippingOptions: ShippingOption[];
-  paymentMethods: string[];
   openCart: () => void;
   closeCart: () => void;
   subtotal: number;
@@ -188,11 +185,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
   const removeItem = useCallback((key: string) => run("DELETE", "/api/cart/items", { key }), [run]);
   const clearCart = useCallback(() => run("DELETE", "/api/cart"), [run]);
-  const selectShipping = useCallback(
-    (option: ShippingOption) =>
-      run("POST", "/api/checkout/shipping", { packageId: option.packageId, rateId: option.rateId }),
-    [run],
-  );
   const refresh = useCallback(() => run("GET", "/api/cart"), [run]);
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
@@ -214,10 +206,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       removeItem,
       updateQuantity,
       clearCart,
-      selectShipping,
       refresh,
-      shippingOptions: cart?.shippingOptions ?? [],
-      paymentMethods: cart?.paymentMethods ?? [],
       openCart,
       closeCart,
       subtotal,
@@ -229,7 +218,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       freeShippingProgress: Math.min(100, (subtotal / CART_SETTINGS.freeShippingThreshold) * 100),
       qualifiesForFreeShipping: items.length > 0 && (shipping != null ? shipping === 0 : remaining <= 0),
     }),
-    [items, isOpen, hydrated, pending, error, clearError, addItem, removeItem, updateQuantity, clearCart, selectShipping, refresh, openCart, closeCart, subtotal, cart, shipping, remaining],
+    [items, isOpen, hydrated, pending, error, clearError, addItem, removeItem, updateQuantity, clearCart, refresh, openCart, closeCart, subtotal, cart, shipping, remaining],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

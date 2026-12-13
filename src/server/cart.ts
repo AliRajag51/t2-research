@@ -1,7 +1,6 @@
 import "server-only";
 
 import { cookies } from "next/headers";
-import { z } from "zod";
 import { env } from "@/env";
 import { EMPTY_CART, mapStoreCart, storeErrorMessage, type CartView } from "@/lib/cart-mapping";
 import { seal, unseal } from "@/lib/seal";
@@ -22,7 +21,6 @@ const CART_COOKIE_MAX_AGE = 60 * 60 * 48; // WooCommerce guest sessions last 48 
 
 export type CartChange =
   | { type: "add"; id: number; quantity: number }
-  | { type: "shipping"; packageId: number; rateId: string }
   | { type: "update"; key: string; quantity: number }
   | { type: "remove"; key: string }
   | { type: "clear" };
@@ -143,11 +141,6 @@ function send(change: CartChange, token: string) {
       return storeCartCall("POST", "cart/remove-item", token, { key: change.key });
     case "clear":
       return storeCartCall("DELETE", "cart/items", token);
-    case "shipping":
-      return storeCartCall("POST", "cart/select-shipping-rate", token, {
-        package_id: change.packageId,
-        rate_id: change.rateId,
-      });
   }
 }
 
@@ -209,84 +202,3 @@ export async function changeCart(change: CartChange): Promise<CartView> {
   return toView(reply);
 }
 
-/* ------------------------------------------------------------ checkout */
-
-export interface CheckoutAddress {
-  first_name: string;
-  last_name: string;
-  company: string;
-  address_1: string;
-  address_2: string;
-  city: string;
-  state: string;
-  postcode: string;
-  country: "US";
-  phone: string;
-}
-
-export interface PlacedOrder {
-  id: number;
-  number: string;
-  key: string;
-  status: string;
-}
-
-const placedOrderSchema = z
-  .object({
-    order_id: z.number().int().positive(),
-    order_number: z.union([z.string(), z.number()]).transform(String),
-    order_key: z.string().regex(/^wc_order_[A-Za-z0-9]+$/),
-    status: z.string(),
-    payment_result: z
-      .object({ payment_status: z.string() })
-      .passthrough()
-      .nullish(),
-  })
-  .passthrough();
-
-/**
- * Places the order in WooCommerce (Store API checkout) for the visitor's cart.
- * WooCommerce validates the address, prices the cart, creates the order (reusing
- * the same draft order on a repeat submit), runs the payment gateway and sends the
- * emails. Sent exactly once; never retried.
- */
-export async function placeOrder(input: {
-  email: string;
-  address: CheckoutAddress;
-  paymentMethod: string;
-  note: string;
-}): Promise<PlacedOrder> {
-  const secret = cartKey();
-  const token = await readToken(secret);
-  if (!token) throw new CustomerFacingError("Your cart is empty.", 409);
-
-  const reply = await storeCartCall("POST", "checkout", token, {
-    billing_address: { ...input.address, email: input.email },
-    shipping_address: input.address,
-    payment_method: input.paymentMethod,
-    customer_note: input.note,
-  });
-
-  if (rejectedToken(reply)) {
-    await writeToken(null, secret);
-    throw new CustomerFacingError("Your cart expired. Please add your products again.", 409);
-  }
-  if (reply.status !== 200 && reply.status !== 201) {
-    throw new CustomerFacingError(
-      storeErrorMessage(reply.data),
-      reply.status >= 400 && reply.status < 500 ? reply.status : 502,
-    );
-  }
-  const parsed = placedOrderSchema.safeParse(reply.data);
-  if (!parsed.success) throw new CustomerFacingError("The order could not be confirmed. Please contact us before ordering again.", 502);
-  if (parsed.data.payment_result?.payment_status === "failure") {
-    throw new CustomerFacingError("The payment could not be completed. Please try again.", 402);
-  }
-  await writeToken(reply.token, secret);
-  return {
-    id: parsed.data.order_id,
-    number: parsed.data.order_number,
-    key: parsed.data.order_key,
-    status: parsed.data.status,
-  };
-}

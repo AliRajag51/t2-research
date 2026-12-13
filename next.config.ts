@@ -31,6 +31,13 @@ const config: NextConfig = {
   },
   async redirects() {
     return [
+      // Checkout and the thank-you page are WooCommerce's own pages on WordPress;
+      // /api/checkout hands the cart over (NVM Headless Core single-use code).
+      {
+        source: "/checkout",
+        destination: "/api/checkout",
+        permanent: false,
+      },
       // {
       //   source: "/privacy-policy",
       //   destination: "/",
