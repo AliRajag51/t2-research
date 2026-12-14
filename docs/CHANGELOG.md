@@ -1,6 +1,6 @@
 # Changelog
 
-## 2026-12-14: Bundle & Save restored, priced by WooCommerce (not committed; owner reviewing)
+## 2026-12-14: Bundle & Save restored, priced by WooCommerce (merged to main 2026-12-14)
 - **Owner decision:** bring back pack discounts (reverses "Remove pack discounts"). Tiers per cart line (one strength of one product): 2 vials 5%, 3–4 vials 10%, 5–9 vials 15%, 10+ vials 20%.
 - **WooCommerce (source of truth):** new small plugin `integrations/wordpress/t2-pack-discounts` (1 file). On `woocommerce_before_calculate_totals` it sets each eligible line's unit price to the current price minus the tier, in whole cents (the approach Elite Edge uses for its own offer). Shows "Bundle & Save: N% off" on the WooCommerce cart/checkout and records it on order lines. Stands aside if Elite Edge's own pack offers are loaded (full mode). Off switch: option `t2_pack_discounts_enabled = no` or deactivate. **Installed and active on t2researchlabs.com** (owner-approved; Novamira group aee57c248d0bd731f41e5f2af5c24650; syntax checked on the server before writing). Rollback: WP Admin → Plugins → deactivate "T2 Pack Discounts".
 - **Storefront:** product page and quick view show the original "Bundle & Save" tiles again; clicking a pack sets the quantity, the highlighted pack follows the quantity, and the price preview uses the same tiers and rounding (`src/data/product-detail-config.ts`). The cart shows WooCommerce's prices plus "Bundle savings (included)", computed from WooCommerce's regular vs charged price per line (`savings` in `src/lib/cart-mapping.ts`).
