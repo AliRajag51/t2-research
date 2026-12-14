@@ -45,6 +45,88 @@ const particles = Array.from({ length: 24 }, (_, index) => ({
   delay: (index * 0.35) % 4,
 }));
 
+function Molecule({ className = "" }: { className?: string }) {
+  const atoms = [
+    [65, 105],
+    [115, 76],
+    [165, 105],
+    [165, 163],
+    [115, 192],
+    [65, 163],
+    [215, 76],
+    [265, 105],
+    [265, 163],
+    [315, 192],
+    [365, 163],
+    [365, 105],
+    [315, 76],
+    [215, 18],
+    [315, 18],
+    [115, 242],
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 440 280"
+      fill="none"
+      aria-hidden="true"
+      className={`pointer-events-none ${className}`}
+    >
+      {/* Secondary Molecular Structure */}
+      <g fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.25">
+        <path d="M310 20 350 -3 390 20V66L350 89 310 66Z" />
+        <path d="M390 66 430 89V135L390 158" />
+        <path d="M15 205 55 182 95 205V251L55 274 15 251Z" />
+      </g>
+
+      {/* Main Molecular Bonds */}
+      <g
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M65 105 115 76 165 105V163L115 192 65 163Z" />
+        <path d="M165 105 215 76 265 105" />
+        <path d="M265 105 315 76 365 105V163L315 192 265 163Z" />
+        <path d="M215 76V18M315 76V18M115 192V242" />
+        <path d="M65 105 25 82M365 105 405 82M365 163 405 186" />
+        <path d="M78 109 115 88M153 112V156M78 159 115 181" />
+        <path d="M278 109 315 88M353 112V156M278 159 315 181" />
+      </g>
+
+      {/* Molecular Atoms */}
+      {atoms.map(([x, y], index) => (
+        <g key={index}>
+          <circle
+            cx={x}
+            cy={y}
+            r={index % 3 === 0 ? 7 : 5}
+            fill="white"
+            fillOpacity="0.85"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <circle
+            cx={x}
+            cy={y}
+            r={index % 3 === 0 ? 3 : 2}
+            fill="currentColor"
+          />
+        </g>
+      ))}
+
+      {/* Atomic Halos */}
+      <g fill="none" stroke="currentColor" strokeWidth="1" opacity="0.4">
+        <circle cx="115" cy="76" r="14" />
+        <circle cx="265" cy="105" r="14" />
+        <circle cx="315" cy="192" r="12" />
+      </g>
+    </svg>
+  );
+}
+
 export default function ResearchCTA() {
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -174,6 +256,11 @@ export default function ResearchCTA() {
     >
       {/* Full Width Banner */}
       <div className="relative isolate w-full">
+        {/* Top Left Molecule */}
+        <Molecule className="absolute top-[-10px] left-[-35px] w-[250px] rotate-12 text-primary opacity-20 sm:w-[340px] lg:top-[-15px] lg:left-[-40px] lg:w-[430px] lg:opacity-30" />
+
+        {/* Bottom Right Molecule */}
+        <Molecule className="absolute right-[-25px] bottom-[-25px] w-[270px] rotate-[190deg] text-primary opacity-20 sm:right-[-35px] sm:bottom-[-35px] sm:w-[370px] lg:right-[-35px] lg:bottom-[-40px] lg:w-[460px] lg:opacity-30" />
         {/* Premium Light Background */}
         {/* Premium Balanced Light Background */}
         <div
