@@ -97,28 +97,43 @@ function PaymentMethods() {
 export default function Footer() {
   const [email, setEmail] = useState("");
   const [notice, setNotice] = useState("");
+  const [sending, setSending] = useState(false);
 
-  const handleSubscribe = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubscribe = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const subscriberEmail = email.trim();
 
-    if (!subscriberEmail) return;
+    if (!subscriberEmail || sending) return;
 
-    const recipient = process.env.NEXT_PUBLIC_NEWSLETTER_EMAIL;
+    setSending(true);
+    setNotice("");
 
-    if (!recipient) {
-      setNotice("Newsletter registration is currently unavailable.");
-      return;
+    try {
+      const response = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: subscriberEmail, consent: true }),
+      });
+      const result = (await response.json().catch(() => null)) as
+        | { ok?: boolean; error?: string }
+        | null;
+
+      if (!response.ok || !result?.ok) {
+        setNotice(
+          result?.error ||
+            "Subscription is unavailable right now. Please try again shortly."
+        );
+        return;
+      }
+
+      setEmail("");
+      setNotice("Thank you for subscribing. You're on the list.");
+    } catch {
+      setNotice("Subscription is unavailable right now. Please try again shortly.");
+    } finally {
+      setSending(false);
     }
-
-    const subject = "T² Research Labs Newsletter Subscription";
-
-    const body = `Please subscribe ${subscriberEmail} to T² Research Labs email updates.`;
-
-    window.location.href = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
-    setNotice("Send the prepared email to request your subscription.");
   };
   return (
     <footer className="w-full">
@@ -161,7 +176,8 @@ export default function Footer() {
 
                 <button
                   type="submit"
-                  className="btn-primary shrink-0 max-sm:px-4! sm:px-7!"
+                  disabled={sending}
+                  className="btn-primary shrink-0 disabled:cursor-wait disabled:opacity-70 max-sm:px-4! sm:px-7!"
                 >
                   Subscribe
                   <ArrowUpRight

@@ -15,6 +15,7 @@ export default function NewsletterPopup() {
   const [email, setEmail] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [notice, setNotice] = useState("");
+  const [sending, setSending] = useState(false);
 
   const timerRef = useRef<number | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -143,25 +144,41 @@ export default function NewsletterPopup() {
 
   /* Newsletter Submission */
 
-  const handleSubscribe = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubscribe = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!email.trim() || !agreed) return;
+    const subscriberEmail = email.trim();
 
-    const recipient = process.env.NEXT_PUBLIC_NEWSLETTER_EMAIL;
+    if (!subscriberEmail || !agreed || sending) return;
 
-    if (!recipient) {
-      setNotice("Newsletter registration is currently unavailable.");
-      return;
+    setSending(true);
+    setNotice("");
+
+    try {
+      const response = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: subscriberEmail, consent: true }),
+      });
+      const result = (await response.json().catch(() => null)) as
+        | { ok?: boolean; error?: string }
+        | null;
+
+      if (!response.ok || !result?.ok) {
+        setNotice(
+          result?.error ||
+            "Subscription is unavailable right now. Please try again shortly."
+        );
+        return;
+      }
+
+      setEmail("");
+      setNotice("Thank you for subscribing. You're on the list.");
+    } catch {
+      setNotice("Subscription is unavailable right now. Please try again shortly.");
+    } finally {
+      setSending(false);
     }
-
-    const subject = "T² Research Labs - Newsletter Subscription";
-
-    const body = `Email: ${email.trim()}\n\nI agree to receive research updates and offers from T² Research Labs.`;
-
-    window.location.href = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
-    setNotice("Send the prepared email to request your subscription.");
   };
 
   return (
@@ -337,7 +354,7 @@ export default function NewsletterPopup() {
 
                   <button
                     type="submit"
-                    disabled={!agreed || !email.trim()}
+                    disabled={!agreed || !email.trim() || sending}
                     className="btn-primary group mt-5 w-full disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Join the Newsletter

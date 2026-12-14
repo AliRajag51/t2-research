@@ -44,9 +44,12 @@ export function accountsConfigured() {
   return bridgeConfig() !== null;
 }
 
-function bridgeUrl(baseUrl: string, route: string) {
+/** REST namespaces the bridge key is accepted on: Core's, and this project's T2 Forms plugin. */
+export type BridgeNamespace = "nvm/v1" | "t2/v1";
+
+function bridgeUrl(baseUrl: string, route: string, namespace: BridgeNamespace) {
   const base = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
-  const url = new URL(`wp-json/nvm/v1/${route.replace(/^\//, "")}`, base);
+  const url = new URL(`wp-json/${namespace}/${route.replace(/^\//, "")}`, base);
   /* Credentials travel over plain HTTP only to a host that cannot be on the
      public internet (loopback, or a single-label Docker service name). */
   if (url.protocol !== "https:" && !internalHost(url.hostname)) {
@@ -64,6 +67,9 @@ export async function bridgeRequest<T>(
   route: string,
   body: Record<string, unknown>,
   parse: (value: unknown) => T,
+  namespace: BridgeNamespace = "nvm/v1",
+  /** Override for slow calls (sending email over SMTP); defaults to WOOCOMMERCE_API_TIMEOUT_MS. */
+  timeoutMs?: number,
 ): Promise<T> {
   const config = bridgeConfig();
   if (!config) {
@@ -71,11 +77,11 @@ export async function bridgeRequest<T>(
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), config.timeoutMs);
+  const timer = setTimeout(() => controller.abort(), timeoutMs ?? config.timeoutMs);
   let response: Response;
   let text: string;
   try {
-    response = await fetch(bridgeUrl(config.baseUrl, route), {
+    response = await fetch(bridgeUrl(config.baseUrl, route, namespace), {
       method: "POST",
       headers: {
         "content-type": "application/json",

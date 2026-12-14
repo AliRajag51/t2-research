@@ -52,6 +52,9 @@ Decision categories: **REQUIRED** · **OPTIONAL** · **NOT REQUIRED** · **NEEDS
 ## T2 Pack Discounts (this project's own, 2026-12-14)
 `integrations/wordpress/t2-pack-discounts/t2-pack-discounts.php`, about 130 lines, no settings screen, no external requests, no database tables. Applies the Bundle & Save tiers inside WooCommerce's cart totals and records them on order lines. Separate from the two reference plugins, which stay unchanged. Status: installed and active on t2researchlabs.com (2026-12-14, owner-approved), tested with live carts.
 
+## T2 Forms (this project's own, 2026-12-14)
+`integrations/wordpress/t2-forms/t2-forms.php`, about 150 lines. Contact and newsletter emails from the storefront via `wp_mail` (delivered by FluentSMTP). Routes need the bridge key, so browsers cannot call them. Status: installed and active on t2researchlabs.com (2026-12-14), tested.
+
 ## 3. Minimum plugin stack for the new website
 
 1. **WooCommerce** (includes Action Scheduler and the Store API)

@@ -128,6 +128,8 @@ export default function ContactPage() {
 
   const [notice, setNotice] = useState("");
   const [hasError, setHasError] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [website, setWebsite] = useState("");
 
   const update = (event: { target: { name: string; value: string } }) => {
     const { name, value } = event.target;
@@ -141,31 +143,44 @@ export default function ContactPage() {
     setHasError(false);
   };
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!event.currentTarget.reportValidity()) return;
+    if (!event.currentTarget.reportValidity() || sending) return;
 
-    if (!contactEmail) {
-      setHasError(true);
-      setNotice("Contact email is currently unavailable.");
-      return;
-    }
-
-    const subject = `[T2 Research Labs] ${form.subject}`;
-
-    const body = `Name: ${form.name}
-Email: ${form.email}
-Subject: ${form.subject}
-
-Message:
-${form.message}`;
-
-    window.location.href = `mailto:${contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
+    setSending(true);
+    setNotice("");
     setHasError(false);
 
-    setNotice("Your email draft is ready. Send it to complete your inquiry.");
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...form, website }),
+      });
+      const result = (await response.json().catch(() => null)) as
+        | { ok?: boolean; error?: string }
+        | null;
+
+      if (!response.ok || !result?.ok) {
+        throw new Error(
+          result?.error ||
+            "Your message could not be sent right now. Please try again shortly."
+        );
+      }
+
+      setForm({ name: "", email: "", subject: subjects[0], message: "" });
+      setNotice("Thank you. Your message has been sent and we will reply by email.");
+    } catch (error) {
+      setHasError(true);
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : "Your message could not be sent right now. Please try again shortly."
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   const mapLocation = contactLocation || "Los Angeles, California, USA";
@@ -222,6 +237,18 @@ ${form.message}`;
             </header>
 
             <form onSubmit={submit} className="space-y-6">
+              {/* Honeypot: hidden from people, filled in by bots. */}
+              <input
+                type="text"
+                name="website"
+                value={website}
+                onChange={(event) => setWebsite(event.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
+              />
+
               {/* Name & Email */}
 
               <div className="grid gap-5 sm:grid-cols-2">
@@ -336,15 +363,15 @@ ${form.message}`;
               <div className="border-t border-border pt-6">
                 <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <p className="max-w-[240px] text-xs leading-relaxed text-muted">
-                    Your inquiry will open in your email application for
-                    submission.
+                    We reply by email, usually within one business day.
                   </p>
 
                   <button
                     type="submit"
-                    className="btn-primary group w-full shrink-0 sm:w-auto"
+                    disabled={sending}
+                    className="btn-primary group w-full shrink-0 disabled:cursor-wait disabled:opacity-70 sm:w-auto"
                   >
-                    Prepare Message
+                    {sending ? "Sending…" : "Send Message"}
                     <Send
                       size={18}
                       strokeWidth={1.7}
