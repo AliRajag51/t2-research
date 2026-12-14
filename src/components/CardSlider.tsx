@@ -6,7 +6,7 @@ import Image from "next/image";
 import Marquee from "react-fast-marquee";
 import { FlaskConical, ShoppingBag } from "lucide-react";
 
-import { products } from "@/data/products";
+import { useCatalog } from "@/components/catalog/CatalogProvider";
 import type { Product } from "@/data/products";
 
 import { useCart } from "@/context/CartContext";
@@ -148,6 +148,7 @@ export default function CardSlider({
 }: {
   currentProduct?: Product | null;
 }) {
+  const products = useCatalog();
   const [reducedMotion, setReducedMotion] = useState(true);
 
   useEffect(() => {
@@ -180,7 +181,7 @@ export default function CardSlider({
 
       return bMatch - aMatch;
     });
-  }, [currentCategory]);
+  }, [products, currentCategory]);
 
   if (!sortedProducts.length) return null;
 

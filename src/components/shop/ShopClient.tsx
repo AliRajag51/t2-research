@@ -3,15 +3,13 @@
 import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 
-import { products } from "@/data/products";
+import { useCatalog } from "@/components/catalog/CatalogProvider";
 import type { Product } from "@/data/products";
 import ProductCard from "../ProductCard";
 import QuickView from "../QuickView";
 import CustomSelect from "../CustomSelect";
 import Image from "next/image";
 import PageHero from "../PageHero";
-
-const catalog = products.filter((product) => product.active !== false);
 
 const getProductPrice = (product: Product) => {
   const price = Number(product.variants?.[product.defaultVariant ?? 0]?.price);
@@ -20,6 +18,11 @@ const getProductPrice = (product: Product) => {
 };
 
 export default function ShopClient({ initialSearch = "" }: { initialSearch?: string }) {
+  const products = useCatalog();
+  const catalog = useMemo(
+    () => products.filter((product) => product.active !== false),
+    [products],
+  );
   const [search, setSearch] = useState(initialSearch);
   const [sort, setSort] = useState("featured");
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
@@ -68,7 +71,7 @@ export default function ShopClient({ initialSearch = "" }: { initialSearch?: str
       default:
         return result;
     }
-  }, [search, sort]);
+  }, [search, sort, catalog]);
 
   return (
     <main className="min-h-screen">

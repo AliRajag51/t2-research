@@ -1,0 +1,9 @@
+# Plugin sources run on Linux hosts; keep them LF.
+integrations/wordpress/** text eol=lf
+*.zip binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary

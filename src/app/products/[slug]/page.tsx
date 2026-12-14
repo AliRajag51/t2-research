@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
-import { products } from "@/data/products";
+import { getCatalog, getProductBySlug } from "@/server/catalog";
 import ProductDetails from "@/components/ProductDetails";
 
-export function generateStaticParams() {
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  const products = await getCatalog();
   return products
     .filter((product) => product.active !== false)
     .map((product) => ({
@@ -17,9 +20,7 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
 
-  const product = products.find(
-    (item) => item.slug === slug && item.active !== false
-  );
+  const product = await getProductBySlug(slug);
 
   if (!product) {
     return {
@@ -42,9 +43,7 @@ export default async function ProductPage({
 }) {
   const { slug } = await params;
 
-  const product = products.find(
-    (item) => item.slug === slug && item.active !== false
-  );
+  const product = await getProductBySlug(slug);
 
   if (!product) notFound();
 

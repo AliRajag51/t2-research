@@ -12,9 +12,9 @@ import {
   FlaskConical,
 } from "lucide-react";
 
-import { products } from "@/data/products";
 import type { Product, ProductVariant } from "@/data/products";
-import { coaRecords } from "@/data/coa-records";
+import { createCoaRecords } from "@/data/coa-records";
+import { useCatalog } from "@/components/catalog/CatalogProvider";
 import type { CoaRecord } from "@/data/coa-records";
 import CustomSelect from "../CustomSelect";
 import PageHero from "../PageHero";
@@ -39,7 +39,9 @@ interface CatalogItem {
 
 const SAMPLE_PDF = "/assets-t/certificate.pdf";
 
-const catalog: CatalogItem[] = products
+function buildCatalog(products: Product[]): CatalogItem[] {
+  const coaRecords = createCoaRecords(products);
+  return products
   .filter((product) => product.active !== false)
   .flatMap((product, productIndex) =>
     (product.variants?.length ? product.variants : [null]).map(
@@ -72,14 +74,17 @@ const catalog: CatalogItem[] = products
       }
     )
   );
+}
 
-const categories = [
+function buildCategories(catalog: CatalogItem[]): string[] {
+  return [
   ...new Set(
     catalog
       .map(({ product }) => product.category)
       .filter((category): category is string => Boolean(category))
   ),
 ];
+}
 
 /* =====================================
    CERTIFICATE ROW
@@ -228,6 +233,9 @@ export default function CoALibrary({
 }: {
   initialQuery?: string;
 }) {
+  const products = useCatalog();
+  const catalog = useMemo(() => buildCatalog(products), [products]);
+  const categories = useMemo(() => buildCategories(catalog), [catalog]);
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState("all");
 
@@ -254,7 +262,7 @@ export default function CoALibrary({
 
       return matchesCategory && matchesQuery;
     });
-  }, [query, category]);
+  }, [catalog, query, category]);
 
   const productCount = new Set(filtered.map(({ product }) => product.slug))
     .size;

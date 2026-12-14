@@ -5,7 +5,7 @@ import Link from "next/link";
 import Marquee from "react-fast-marquee";
 import { ArrowUpRight, Check, FileCheck2, QrCode } from "lucide-react";
 
-import { products } from "@/data/products";
+import { useCatalog } from "@/components/catalog/CatalogProvider";
 
 type Report = {
   id: string;
@@ -166,6 +166,7 @@ function ReportCard({ report, index }: { report: Report; index: number }) {
 }
 
 export default function LaboratoryTransparency() {
+  const products = useCatalog();
   const [reducedMotion, setReducedMotion] = useState(true);
 
   useEffect(() => {

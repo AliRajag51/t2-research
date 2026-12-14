@@ -42,22 +42,17 @@ function EmptyCart() {
   );
 }
 
-export default function CartPageClient() {
-  const { items, itemCount, subtotal, hydrated, clearCart } = useCart();
+const CHECKOUT_NOTICES = {
+  empty: "Your cart is empty, so there is nothing to check out yet.",
+  unavailable: "Checkout is unavailable right now. Please try again in a moment.",
+} as const;
+
+export type CheckoutNotice = keyof typeof CHECKOUT_NOTICES;
+
+export default function CartPageClient({ notice }: { notice?: CheckoutNotice }) {
+  const { items, itemCount, subtotal, discount, shipping, total, hydrated, clearCart } = useCart();
 
   const hasItems = hydrated && items.length > 0;
-
-  const bundleSavings = items.reduce((total, item) => {
-    const packSize = Number(item.packSize) || 1;
-    const unitPrice = Number(item.unitPrice);
-
-    if (!Number.isFinite(unitPrice)) return total;
-
-    const regularPackPrice = unitPrice * packSize;
-    const packPrice = Number(item.price) || 0;
-
-    return total + Math.max(0, regularPackPrice - packPrice) * item.quantity;
-  }, 0);
 
   return (
     <main className="min-h-screen bg-white pt-6 sm:pt-8 pb-12 lg:pb-16">
@@ -116,6 +111,17 @@ export default function CartPageClient() {
           </div>
         </div>
       </section>
+
+      {notice && (
+        <div className="px-4 pt-5 sm:px-6 lg:px-8">
+          <p
+            role="alert"
+            className="mx-auto max-w-7xl rounded-xl border border-red-200 bg-red-50 px-4 py-3 font-sans text-sm text-red-700"
+          >
+            {CHECKOUT_NOTICES[notice]}
+          </p>
+        </div>
+      )}
 
       {/* Cart Content */}
       <section className="px-4 pt-7 sm:px-6 lg:px-8 lg:pt-9">
@@ -207,15 +213,15 @@ export default function CartPageClient() {
                       </span>
                     </div>
 
-                    {bundleSavings > 0 && (
+                    {discount > 0 && (
                       <div className="flex items-center justify-between gap-4 text-primary">
                         <span className="flex items-center gap-2 font-medium">
                           <Sparkles size={15} strokeWidth={1.7} />
-                          Bundle Savings
+                          Discount
                         </span>
 
                         <span className="font-semibold">
-                          -{formatCartMoney(bundleSavings)}
+                          -{formatCartMoney(discount)}
                         </span>
                       </div>
                     )}
@@ -223,9 +229,15 @@ export default function CartPageClient() {
                     <div className="flex items-center justify-between gap-4">
                       <span className="text-muted">Shipping</span>
 
-                      <span className="text-right text-xs text-muted">
-                        Calculated at checkout
-                      </span>
+                      {shipping == null ? (
+                        <span className="text-right text-xs text-muted">
+                          Calculated at checkout
+                        </span>
+                      ) : (
+                        <span className="font-semibold text-secondary">
+                          {shipping === 0 ? "FREE" : formatCartMoney(shipping)}
+                        </span>
+                      )}
                     </div>
 
                     <div className="flex items-center justify-between gap-4">
@@ -244,13 +256,14 @@ export default function CartPageClient() {
                     </span>
 
                     <strong className="font-heading text-3xl font-bold tracking-tight text-primary">
-                      {formatCartMoney(subtotal)}
+                      {formatCartMoney(shipping == null ? subtotal : total)}
                     </strong>
                   </div>
 
                   {/* Checkout Button */}
-                  <Link
-                    href={hasItems ? "/cart" : "/shop"}
+                  {/* A full navigation when checking out: the route hands the cart to WooCommerce's checkout on WordPress. */}
+                  <a
+                    href={hasItems ? "/api/checkout" : "/shop"}
                     className="btn-primary group mt-6 w-full justify-center"
                   >
                     {hasItems ? "Proceed to Checkout" : "Explore Products"}
@@ -260,7 +273,7 @@ export default function CartPageClient() {
                       strokeWidth={1.8}
                       className="transition-transform duration-300 group-hover:translate-x-1"
                     />
-                  </Link>
+                  </a>
 
                   {/* Secure Note */}
                   <p className="mt-4 flex items-center justify-center gap-2 font-sans text-[11px] text-muted">

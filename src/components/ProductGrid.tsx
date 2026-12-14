@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ArrowDown } from "lucide-react";
 
-import { products } from "@/data/products";
+import { useCatalog } from "@/components/catalog/CatalogProvider";
 import type { Product } from "@/data/products";
 import ProductCard from "./ProductCard";
 import QuickView from "./QuickView";
@@ -11,6 +11,7 @@ import QuickView from "./QuickView";
 const PRODUCTS_PER_PAGE = 8;
 
 export default function ProductGrid() {
+  const products = useCatalog();
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(
     null
   );

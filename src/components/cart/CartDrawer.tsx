@@ -9,7 +9,7 @@ import CartSuggestions from "./CartSuggestions";
 import FreeShippingProgress from "./FreeShippingProgress";
 
 export default function CartDrawer() {
-  const { isOpen, closeCart, clearCart, items, itemCount, subtotal, hydrated } =
+  const { isOpen, closeCart, clearCart, items, itemCount, subtotal, hydrated, error, clearError } =
     useCart();
 
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -148,6 +148,18 @@ export default function CartDrawer() {
           </div>
         </header>
 
+        {error && (
+          <div
+            role="alert"
+            className="flex shrink-0 items-start justify-between gap-3 border-b border-red-100 bg-red-50 px-4 py-3 text-xs font-medium text-red-700 sm:px-6"
+          >
+            <span>{error}</span>
+            <button type="button" onClick={clearError} className="shrink-0 underline">
+              Dismiss
+            </button>
+          </div>
+        )}
+
         {/* =====================================
             CART BODY
         ===================================== */}
@@ -231,13 +243,13 @@ export default function CartDrawer() {
                 </Link>
 
                 {items.length > 0 ? (
-                  <Link
-                    href="/cart"
+                  <a
+                    href="/api/checkout"
                     onClick={closeCart}
                     className="btn-primary h-11 min-w-0 px-3 text-xs sm:h-11 sm:px-4 sm:text-sm"
                   >
                     Proceed to Checkout
-                  </Link>
+                  </a>
                 ) : (
                   <button
                     type="button"

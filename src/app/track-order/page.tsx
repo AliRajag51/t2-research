@@ -18,41 +18,44 @@ import {
   Truck,
 } from "lucide-react";
 
-interface DemoOrder {
-  id: string;
-  email: string;
-  status: keyof typeof statusLabels;
-  carrier: string;
-  eta: string;
-  items: { name: string; qty: number }[];
+/* A real WooCommerce order, looked up by order number + billing email
+   (POST /api/track-order → NVM Headless Core → WooCommerce). */
+interface TrackedOrder {
+  number: string;
+  date: string | null;
+  status: string;
+  statusLabel: string;
+  total: string;
+  currency: string;
+  items: { name: string; quantity: number }[];
 }
 
-const DEMO_ORDERS: DemoOrder[] = [
-  {
-    id: "ORD-1042",
-    email: "demo@yourshop.com",
-    status: "out_for_delivery",
-    carrier: "Demo carrier",
-    eta: "Not available",
-    items: [{ name: "BPC-157", qty: 1 }],
-  },
-  {
-    id: "ORD-1033",
-    email: "sara@example.com",
-    status: "shipped",
-    carrier: "Demo carrier",
-    eta: "Not available",
-    items: [{ name: "TB-500", qty: 1 }],
-  },
-  {
-    id: "ORD-1001",
-    email: "ali@example.com",
-    status: "delivered",
-    carrier: "Demo carrier",
-    eta: "Delivered (demo)",
-    items: [{ name: "GHK-Cu", qty: 1 }],
-  },
-];
+/* WooCommerce statuses → the progress steps below. WooCommerce has no carrier
+   tracking, so "Out for Delivery" and "Delivered" are not reached from status alone. */
+const STEP_FOR_STATUS: Record<string, string> = {
+  pending: "placed",
+  "on-hold": "placed",
+  processing: "packed",
+  completed: "shipped",
+};
+
+function formatOrderDate(iso: string | null) {
+  if (!iso) return "—";
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime())
+    ? "—"
+    : date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+function formatOrderTotal(total: string, currency: string) {
+  const value = Number(total);
+  if (!Number.isFinite(value)) return total;
+  try {
+    return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(value);
+  } catch {
+    return total;
+  }
+}
 
 const STEPS = [
   {
@@ -86,14 +89,6 @@ const STEPS = [
     icon: Check,
   },
 ];
-
-const statusLabels = {
-  placed: "Order Placed",
-  packed: "Order Packed",
-  shipped: "On Its Way",
-  out_for_delivery: "Out for Delivery",
-  delivered: "Delivered",
-};
 
 function PhoneFrame({ children }: { children: ReactNode }) {
   return (
@@ -184,7 +179,7 @@ function TrackingPhone({
   progress,
 }: {
   phase: string;
-  order: DemoOrder | null;
+  order: TrackedOrder | null;
   currentStep: number;
   progress: number;
 }) {
@@ -297,14 +292,14 @@ function TrackingPhone({
               <div className="text-center">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5 text-[9px] font-bold tracking-wider text-primary-dark uppercase">
                   <span className="size-1.5 rounded-full bg-primary motion-safe:animate-pulse" />
-                  Demo Shipment
+                  Live order status
                 </span>
 
                 <h3 className="font-heading mt-3 text-[25px] leading-tight font-bold tracking-tight text-dark">
-                  {statusLabels[order.status]}
+                  {order.statusLabel}
                 </h3>
 
-                <p className="mt-1.5 text-xs text-muted">{order.id}</p>
+                <p className="mt-1.5 text-xs text-muted">Order #{order.number}</p>
               </div>
 
               {/* Delivery Progress */}
@@ -336,23 +331,25 @@ function TrackingPhone({
 
                 <div className="mt-3 grid grid-cols-2 divide-x divide-primary/15 border-t border-primary/10 pt-3">
                   <div>
-                    <p className="text-[10px] text-muted">Carrier</p>
+                    <p className="text-[10px] text-muted">Order date</p>
 
                     <p className="mt-1 text-xs font-semibold text-dark">
-                      {order.carrier}
+                      {formatOrderDate(order.date)}
                     </p>
                   </div>
 
                   <div className="pl-3">
-                    <p className="text-[10px] text-muted">Delivery</p>
+                    <p className="text-[10px] text-muted">Total</p>
 
                     <p className="mt-1 text-xs font-semibold text-dark">
-                      {order.eta}
+                      {formatOrderTotal(order.total, order.currency)}
                     </p>
                   </div>
                 </div>
               </div>
 
+              {currentStep >= 0 && (
+              <>
               {/* Shipment Timeline */}
 
               <section className="mt-6">
@@ -439,6 +436,9 @@ function TrackingPhone({
                 </ol>
               </section>
 
+              </>
+              )}
+
               {/* Order Items */}
 
               <section className="mt-5 rounded-xl border border-primary/10 bg-primary/2 p-3.5">
@@ -451,13 +451,13 @@ function TrackingPhone({
                 <ul className="space-y-2">
                   {order.items.map((item) => (
                     <li
-                      key={item.name}
+                      key={`${item.name}-${item.quantity}`}
                       className="flex items-center justify-between gap-3"
                     >
                       <span className="text-[11px] text-dark">{item.name}</span>
 
                       <span className="text-[11px] font-semibold text-primary-dark">
-                        ×{item.qty}
+                        ×{item.quantity}
                       </span>
                     </li>
                   ))}
@@ -465,7 +465,7 @@ function TrackingPhone({
               </section>
 
               <p className="mt-4 text-center text-[10px] leading-relaxed text-muted">
-                Sample tracking record. Not live carrier information.
+                Status from our store. Carrier tracking details are emailed when your order ships.
               </p>
             </div>
           )}
@@ -478,7 +478,8 @@ function TrackingPhone({
 export default function OrderTracker() {
   const [orderNumber, setOrderNumber] = useState("");
   const [email, setEmail] = useState("");
-  const [order, setOrder] = useState<DemoOrder | null>(null);
+  const [order, setOrder] = useState<TrackedOrder | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [phase, setPhase] = useState("idle");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -489,25 +490,35 @@ export default function OrderTracker() {
     setPhase("loading");
     setOrder(null);
 
-    await new Promise((resolve) => setTimeout(resolve, 600));
-
-    const number = orderNumber.trim().replace(/^#/, "").toLowerCase();
-
-    const billingEmail = email.trim().toLowerCase();
-
-    const found = DEMO_ORDERS.find(
-      (item) =>
-        (item.id.toLowerCase() === number ||
-          item.id.toLowerCase().replace("ord-", "") === number) &&
-        item.email.toLowerCase() === billingEmail
-    );
-
-    setOrder(found || null);
-    setPhase(found ? "found" : "missing");
+    setErrorMessage(null);
+    try {
+      const response = await fetch("/api/track-order", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ orderNumber: orderNumber.trim(), email: email.trim() }),
+      });
+      const result = (await response.json()) as
+        | { ok: true; order: TrackedOrder }
+        | { ok: false; notFound?: boolean; error?: string };
+      if (result.ok) {
+        setOrder(result.order);
+        setPhase("found");
+        return;
+      }
+      setErrorMessage(
+        result.notFound
+          ? null
+          : (result.error ?? "We could not look up your order right now. Please try again."),
+      );
+    } catch {
+      setErrorMessage("We could not reach our store. Please try again in a moment.");
+    }
+    setPhase("missing");
   }
 
   const currentStep = order
-    ? STEPS.findIndex((step) => step.key === order.status)
+    ? STEPS.findIndex((step) => step.key === STEP_FOR_STATUS[order.status])
     : -1;
 
   const progress =
@@ -641,8 +652,8 @@ export default function OrderTracker() {
                     role="alert"
                     className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs leading-relaxed text-red-600"
                   >
-                    No matching demo order found. Please check your order
-                    details.
+                    {errorMessage ??
+                      "No order matches those details. Check your order number and the email used at checkout."}
                   </p>
                 )}
 
@@ -653,7 +664,7 @@ export default function OrderTracker() {
                     strokeWidth={1.7}
                     className="text-primary"
                   />
-                  Your details are not stored by this demo.
+                  Your details are only used to look up this order.
                 </p>
               </form>
             </div>
