@@ -9,7 +9,7 @@ import CartSuggestions from "./CartSuggestions";
 import FreeShippingProgress from "./FreeShippingProgress";
 
 export default function CartDrawer() {
-  const { isOpen, closeCart, clearCart, items, itemCount, subtotal, hydrated, error, clearError } =
+  const { isOpen, closeCart, clearCart, items, itemCount, subtotal, savings, hydrated, error, clearError } =
     useCart();
 
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -225,6 +225,11 @@ export default function CartDrawer() {
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="text-sm font-semibold text-dark">Subtotal</p>
+                  {savings > 0 && (
+                    <p className="text-xs font-medium text-primary-dark">
+                      Includes {formatCartMoney(savings)} bundle savings
+                    </p>
+                  )}
                 </div>
 
                 <span className="font-heading text-xl font-bold tracking-tight text-primary-dark sm:text-2xl">
