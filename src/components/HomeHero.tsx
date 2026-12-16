@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
+import Image from "next/image";
 
 type HeroFeature = {
   title: string;
@@ -160,13 +161,17 @@ export default function HomeHero({ heroFeatures, children }: HomeHeroProps) {
         <Molecule className="-right-8 -bottom-5 w-[300px] rotate-[190deg] text-primary opacity-25 sm:w-[420px] lg:w-[520px] lg:opacity-40" />
       </div>
 
-      {/* Background Brand Typography */}
-      {/* Background Brand Typography */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-[10%] right-[4%] -z-10 hidden select-none font-heading text-[clamp(14rem,27vw,30rem)] leading-none font-bold tracking-[-0.08em] text-primary/18 lg:block"
+        className="pointer-events-none absolute top-[5%] right-[1%] -z-10 hidden w-[32%] select-none opacity-[0.18] lg:block"
       >
-        T²
+        <Image
+          src="/assets-t/t2.png"
+          alt=""
+          width={800}
+          height={300}
+          className="h-auto w-full object-contain"
+        />
       </div>
 
       {/* Viewport Controlled Hero */}
