@@ -504,14 +504,3 @@ schema and og:image point to. The default body closes `/wp-admin/` only
 site set to discourage search engines (`blog_public` 0) keeps WordPress's own
 answer. The `noindex, nofollow` robots meta on backend pages is unchanged. No
 checkout, cart, redirect or order behavior changes.
-
-### 2.7.6
-
-Checkout skin bar redesigned: a back button on the left (checkout: back to the
-storefront cart; receipt: continue shopping, both through the cart-return route
-when the browser arrived by handoff), the logo centred, and a "Secure checkout"
-badge on the right. New tokens `bar-bg`, `bar-ink`, `bar-muted`, `bar-line`
-(defaults keep the old dark bar) and brand keys `back_*` / `secure_label`. The
-footer is one slim line pinned to the bottom of short pages. The floating
-"Back to shop" link is not rendered while the skin's bar is shown. No checkout,
-payment or session behaviour changes.

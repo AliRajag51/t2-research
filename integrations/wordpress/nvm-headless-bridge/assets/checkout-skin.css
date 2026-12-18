@@ -67,77 +67,40 @@
  * paying, and every other link is a way to lose them.
  */
 .nvm-bar {
-  background: var(--nvm-bar-bg);
-  border-bottom: 1px solid var(--nvm-bar-line);
+  background: var(--nvm-brand);
+  border-bottom: 1px solid var(--nvm-accent-line);
 }
 
-/* Back on the left, logo dead centre, reassurance on the right. The outer
-   columns are equal so the logo stays centred whatever the labels say. */
 .nvm-bar__in {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 16px;
   min-height: var(--nvm-bar-h);
 }
 
-.nvm-bar__back {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 38px;
-  padding: 0 14px 0 10px;
-  border: 1px solid var(--nvm-bar-line);
-  border-radius: var(--nvm-radius-pill);
-  color: var(--nvm-bar-ink) !important;
-  font-size: var(--nvm-size-sm);
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: border-color .2s ease, background-color .2s ease, color .2s ease;
-}
-.nvm-bar__back:hover,
-.nvm-bar__back:focus-visible {
-  border-color: var(--nvm-accent-deep);
-  background: var(--nvm-tint);
-  color: var(--nvm-accent-deep) !important;
-}
-.nvm-bar__back svg { width: 16px; height: 16px; flex: none; transition: transform .2s ease; }
-.nvm-bar__back:hover svg { transform: translateX(-2px); }
-
-.nvm-bar__mark { justify-self: center; display: inline-flex; align-items: center; text-decoration: none; }
+.nvm-bar__mark { display: inline-flex; align-items: center; text-decoration: none; }
 .nvm-bar__mark img { display: block; height: var(--nvm-logo-h); width: auto; }
 
 .nvm-bar__mark-text {
-  color: var(--nvm-bar-ink);
+  color: var(--nvm-on-brand);
   font-size: var(--nvm-logo-text);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
-.nvm-bar__secure {
-  justify-self: end;
+.nvm-bar__help {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  color: var(--nvm-bar-muted);
-  font-size: var(--nvm-size-xs);
-  font-weight: 600;
-  letter-spacing: .12em;
-  text-transform: uppercase;
+  gap: 8px;
+  color: var(--nvm-on-brand-soft);
+  font-size: var(--nvm-size-sm);
+  font-weight: 500;
+  text-decoration: none;
   white-space: nowrap;
 }
-.nvm-bar__secure svg { width: 14px; height: 14px; flex: none; color: var(--nvm-accent-deep); }
-
-@media (max-width: 600px) {
-  .nvm-bar__in { gap: 10px; }
-  .nvm-bar__back { width: 38px; padding: 0; justify-content: center; }
-  .nvm-bar__back span,
-  .nvm-bar__secure span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .nvm-bar__secure svg { width: 18px; height: 18px; }
-  .nvm-bar__mark img { height: calc(var(--nvm-logo-h) * .85); }
-}
+.nvm-bar__help:hover { color: var(--nvm-accent); }
+.nvm-bar__help svg { width: 15px; height: 15px; flex: none; }
 
 /* --------------------------------------------------------------- masthead */
 
@@ -206,10 +169,7 @@
 /* With the bar off there is nothing between the browser chrome and the first
    line of the page, so the top padding has to do that work itself. When the bar
    is switched back on it already provides that separation. */
-/* Short pages (an empty receipt, a one-item checkout) keep the footer at the
-   bottom of the window instead of floating mid-screen. */
-body.nvm-skin { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
-.nvm-body { flex: 1 0 auto; padding-block: var(--nvm-space-xl) var(--nvm-space-xl); }
+.nvm-body { padding-block: var(--nvm-space-xl) var(--nvm-space-xl); }
 .nvm-bar + .nvm-body { padding-top: var(--nvm-space-lg); }
 
 /* --------------------------------------------------------------- surfaces */
@@ -1052,9 +1012,8 @@ body.nvm-skin { display: flex; flex-direction: column; min-height: 100vh; min-he
 /* ------------------------------------------------------------------ foot */
 
 .nvm-foot {
-  padding-block: 14px;
+  padding-block: var(--nvm-space) var(--nvm-space-lg);
   border-top: 1px solid var(--nvm-line);
-  background: var(--nvm-surface);
   color: var(--nvm-muted-soft);
   font-size: var(--nvm-size-xs);
 }
@@ -1064,16 +1023,25 @@ body.nvm-skin { display: flex; flex-direction: column; min-height: 100vh; min-he
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px 18px;
+  gap: 10px 18px;
 }
 
+.nvm-foot__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+}
+
+/* Contact lives here now that the bar is off. It is the one link on the page
+   that is not the order, so it stays reachable rather than disappearing with
+   the header it used to sit in. */
 .nvm-foot__help {
-  color: var(--nvm-ink) !important;
+  color: var(--nvm-brand) !important;
   font-weight: 600;
 }
 
 .nvm-foot a { color: var(--nvm-muted); text-decoration: none; }
-.nvm-foot a:hover { color: var(--nvm-accent-deep) !important; text-decoration: underline; }
+.nvm-foot a:hover { color: var(--nvm-brand); text-decoration: underline; }
 
 /* ------------------------------------------------------------ small print */
 

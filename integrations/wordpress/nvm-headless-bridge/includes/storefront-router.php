@@ -357,15 +357,6 @@ final class NVM_Storefront_Router {
 			return;
 		}
 
-		// The skin's top bar carries its own back button.
-		if (
-			class_exists( 'NVM_Checkout_Skin' )
-			&& NVM_Checkout_Skin::skin_enabled()
-			&& ! empty( NVM_Checkout_Skin::brand()['show_bar'] )
-		) {
-			return;
-		}
-
 		if (
 			is_order_received_page()
 			&& NVM_Headless_Bridge::receipt_actions_enabled()

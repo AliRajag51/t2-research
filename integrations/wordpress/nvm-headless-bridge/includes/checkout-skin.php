@@ -128,12 +128,6 @@ final class NVM_Checkout_Skin
             'line-strong'   => '#c3cbd4',
             'focus'         => 'rgba(31,41,51,.14)',
             'danger'        => '#b4423a',
-            // The top bar. Defaults keep the original dark bar; a light brand
-            // sets these to its page/surface colours.
-            'bar-bg'        => '#1f2933',
-            'bar-ink'       => '#ffffff',
-            'bar-muted'     => 'rgba(255,255,255,.72)',
-            'bar-line'      => 'rgba(31,41,51,.22)',
 
             /* -- type ----------------------------------------------------- */
             'font'         => 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
@@ -202,15 +196,6 @@ final class NVM_Checkout_Skin
             'help_url'  => $frontend . NVM_Headless_Bridge::path('contact'),
             'help_label'=> 'Need help?',
 
-            // The bar's back button. Checkout goes back to the storefront cart,
-            // the receipt on to the shop; both through the cart-return route so
-            // the storefront picks up the WooCommerce session first.
-            'back_checkout_label' => 'Back to cart',
-            'back_checkout_path'  => 'cart',
-            'back_receipt_label'  => 'Continue shopping',
-            'back_receipt_path'   => 'shop',
-            'secure_label'        => 'Secure checkout',
-
             'checkout_eyebrow' => 'Secure checkout',
             'checkout_title'   => 'Checkout',
             'checkout_sub'     => 'Your details are sent over an encrypted connection and are only ever used to fulfil this order.',
@@ -272,87 +257,45 @@ final class NVM_Checkout_Skin
 
     /* -------------------------------------------------------------- parts */
 
-    /**
-     * Where the bar's back button goes.
-     *
-     * Through ?nvm-cart-return when the browser arrived by handoff (or Next.js
-     * owns traffic), so the storefront adopts the WooCommerce session before it
-     * lands; otherwise straight to the storefront page, because the return route
-     * refuses unbound browsers and would drop them on the WordPress home page.
-     */
-    public static function back_url(bool $receipt): string
-    {
-        $brand = self::brand();
-        $key   = $receipt ? $brand['back_receipt_path'] : $brand['back_checkout_path'];
-
-        if (!class_exists('NVM_Headless_Bridge')) {
-            return (string) $brand['home'];
-        }
-
-        $path  = NVM_Headless_Bridge::path((string) $key);
-        $bound = NVM_Headless_Bridge::nextjs_owns_traffic()
-            || (class_exists('NVM_Storefront_Router') && '' !== NVM_Storefront_Router::follow_handoff_origin(''));
-
-        if ($bound) {
-            return add_query_arg(
-                array(
-                    'nvm-cart-return' => 1,
-                    'nvm-to'          => $path,
-                ),
-                home_url('/')
-            );
-        }
-
-        return untrailingslashit((string) $brand['home']) . $path;
-    }
-
-    /** Back button, logo, and a quiet reassurance. Nothing else to click. */
     public static function bar(): void
     {
-        $brand   = self::brand();
-        $receipt = function_exists('is_order_received_page') && is_order_received_page();
-        $label   = $receipt ? $brand['back_receipt_label'] : $brand['back_checkout_label'];
+        $brand = self::brand();
         ?>
         <header class="nvm-bar">
           <div class="nvm-wrap nvm-bar__in">
-            <a class="nvm-bar__back" href="<?php echo esc_url(self::back_url($receipt)); ?>">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M15 18l-6-6 6-6"/>
-              </svg>
-              <span><?php echo esc_html($label); ?></span>
-            </a>
-
-            <a class="nvm-bar__mark" href="<?php echo esc_url($brand['home']); ?>" aria-label="<?php echo esc_attr($brand['name']); ?>">
+            <a class="nvm-bar__mark" href="<?php echo esc_url($brand['home']); ?>">
               <?php if (!empty($brand['logo'])) : ?>
                 <img src="<?php echo esc_url($brand['logo']); ?>" alt="<?php echo esc_attr($brand['name']); ?>">
               <?php else : ?>
                 <span class="nvm-bar__mark-text"><?php echo esc_html($brand['name']); ?></span>
               <?php endif; ?>
             </a>
-
-            <span class="nvm-bar__secure">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="4" y="11" width="16" height="10" rx="2"/>
-                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
-              </svg>
-              <span><?php echo esc_html($brand['secure_label']); ?></span>
-            </span>
+            <?php if (!empty($brand['help_url'])) : ?>
+              <a class="nvm-bar__help" href="<?php echo esc_url($brand['help_url']); ?>">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                <?php echo esc_html($brand['help_label']); ?>
+              </a>
+            <?php endif; ?>
           </div>
         </header>
         <?php
     }
 
-    /** One slim line: copyright, the footnote if any, and a way to a human. */
     public static function foot(): void
     {
         $brand = self::brand();
         ?>
         <footer class="nvm-foot">
           <div class="nvm-wrap nvm-foot__in">
-            <span>&copy; <?php echo esc_html(date('Y')); ?> <?php echo esc_html($brand['name']); ?><?php if (!empty($brand['footnote'])) : ?> &middot; <?php echo esc_html($brand['footnote']); ?><?php endif; ?></span>
-            <?php if (!empty($brand['help_url'])) : ?>
-              <a class="nvm-foot__help" href="<?php echo esc_url($brand['help_url']); ?>"><?php echo esc_html($brand['help_label']); ?></a>
-            <?php endif; ?>
+            <span><?php echo esc_html($brand['footnote']); ?></span>
+            <span class="nvm-foot__right">
+              <?php if (!empty($brand['help_url'])) : ?>
+                <a class="nvm-foot__help" href="<?php echo esc_url($brand['help_url']); ?>"><?php echo esc_html($brand['help_label']); ?></a>
+              <?php endif; ?>
+              <span>&copy; <?php echo esc_html(date('Y')); ?> <?php echo esc_html($brand['name']); ?></span>
+            </span>
           </div>
         </footer>
         <?php
