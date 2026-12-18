@@ -8,14 +8,14 @@ _Last updated: 2026-12-14_
 
 ## Backend details
 - Former URL: `https://likely-darkred-hornet-34.hostingersite.com` (no longer answers). WordPress 7.2, PHP 8.3, WooCommerce 11.3.2, HPOS on, block checkout on.
-- AI access: MCP server `novamira-likely-darkred-h` (**still points at the old URL; needs updating to t2researchlabs.com**) (Novamira; local Claude Code config, not in the repo). Changes need owner approval in **Novamira → AI Activity** and are recorded there for 30 days (restorable).
+- AI access: MCP server `novamira-t2researchlabs-c` (points at `https://t2researchlabs.com/wp-json/mcp/novamira`) (Novamira; local Claude Code config, not in the repo). Changes need owner approval in **Novamira → AI Activity** and are recorded there for 30 days (restorable).
 - Public Store API verified: `/wp-json/wc/store/v1/products` returns all 25 products.
 
 ## Completed
 - Phase 1: audit and documentation.
 - Phase 2 (staging part):
   - Settings: search engines discouraged, stock management on (hold 60 min, low-stock alert at 5), coupons on, guest checkout on, account creation at checkout and in My Account on (username and password-setup link generated), sell/ship to US only, email sender name "T2 Research Labs".
-  - Shipping zone "United States": Flat rate "Standard tracked shipping" $10.00, and Free shipping at a $150.00 minimum (matches current frontend copy; provisional).
+  - Shipping zone "United States" (updated 2026-12-18, owner approved): Free FedEx Ground Shipping at a $250.00 minimum (instance 2), FedEx Ground Shipping $15.00 (flat rate, instance 1), FedEx Priority Shipping (2-Day) $25.00 (flat rate, instance 3). Previously $10 flat, free at $150.
   - Catalogue imported from `src/data/products.ts`: categories Research Peptides (id 16), Peptide Blends (17), Research Compounds (18); global attribute **Strength** (`pa_strength`); 25 published products (ids 12–49), 19 simple and 6 variable (GHK-Cu, MOTS-C, NAD+, Retatrutide, TB500, Tirzepatide) with 13 variations; SKUs `T2-<SLUG>-<STRENGTH>`; menu order = storefront order; 34 images imported from the Vercel deployment (main, gallery and variation images).
   - Tirzepatide spelling fixed in `src/data/products.ts` (name and slug; image filenames unchanged) and sent to staging (product 46).
 
@@ -67,7 +67,8 @@ _Last updated: 2026-12-14_
 10. **Webhook target for Phase 4:** staging WordPress cannot reach `localhost`. Use a Vercel Preview URL (needs `.env` vars on Vercel Preview) or rely on the hourly refresh locally.
 
 ## Known issues
-- Core is set for the live storefront (frontend `https://www.t2researchlabs.com`, localhost kept as an extra origin, checkout skin on). "Back to shop" on WordPress always returns to www, also when testing locally. Traffic owner is still WordPress (switch after go-live so WordPress shop pages redirect to www).
+- Core is set for the live storefront (frontend `https://www.t2researchlabs.com`, localhost kept as an extra origin, checkout skin on). "Back to shop" on WordPress always returns to www, also when testing locally. **Traffic owner is `nextjs` since 2026-12-14:** the naked domain's customer pages 301 to www; checkout, thank-you, wp-admin and the APIs stay on WordPress.
+- Checkout and thank-you pages are styled by the T² Checkout Brand plugin 1.1.0 (installed on WordPress) on top of the unchanged NVM Headless Core 2.7.5.
 - `www.t2researchlabs.com` serves the old `main` build until PR #1 is merged; Vercel Production env vars must be set first.
 - Catalogue, cart and checkout run on WooCommerce; accounts are still local (account phase). The storefront cannot yet show order details itself; customers get WooCommerce's emails.
 - Core frontend URL is `http://localhost:3000` (local testing). Must change to the Vercel Preview/production URL before those are tested.

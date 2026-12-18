@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       NVM Headless Core
  * Description:       Shared identity, cart, checkout handoff and redirect protocol for a headless WooCommerce storefront.
- * Version:           2.7.6
+ * Version:           2.7.5
  * Author:            NVM Commerce
  * Requires at least: 6.2
  * Requires PHP:      8.0
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 
 final class NVM_Headless_Bridge
 {
-    const VERSION      = '2.7.6';
+    const VERSION      = '2.7.5';
     const RETURN_PREFIX = 'nvm_ret_';
     const RETURN_COOKIE = 'nvm_bridge_return';
     const REST_NS      = 'nvm/v1';

@@ -11,7 +11,7 @@ import {
 } from "react";
 import type { ReactNode } from "react";
 import type { Product, ProductVariant } from "@/data/products";
-import type { CartLine, CartView } from "@/lib/cart-mapping";
+import type { AppliedCoupon, CartLine, CartView, ShippingOption } from "@/lib/cart-mapping";
 import { useCatalog } from "@/components/catalog/CatalogProvider";
 
 /* The cart lives in WooCommerce (Phase 5). This context only mirrors the cart
@@ -49,6 +49,10 @@ interface CartContextValue {
   updateQuantity: (key: string, quantity: number) => Promise<boolean>;
   clearCart: () => Promise<boolean>;
   /** Choose one of the shipping rates WooCommerce offered. */
+  selectShipping: (option: ShippingOption) => Promise<boolean>;
+  /** WooCommerce validates the code and computes the discount. */
+  applyCoupon: (code: string) => Promise<boolean>;
+  removeCoupon: (code: string) => Promise<boolean>;
   /** Re-read the cart from WooCommerce (e.g. after an order). */
   refresh: () => Promise<boolean>;
   openCart: () => void;
@@ -58,6 +62,9 @@ interface CartContextValue {
   savings: number;
   /** WooCommerce shipping for the cart, or null until WooCommerce has a rate. */
   shipping: number | null;
+  /** Shipping rates WooCommerce offers for this cart; the selected one is charged. */
+  shippingOptions: ShippingOption[];
+  coupons: AppliedCoupon[];
   total: number;
   itemCount: number;
   remaining: number;
@@ -68,8 +75,8 @@ const CartContext = createContext<CartContextValue | null>(null);
 
 export const CART_SETTINGS = {
   currency: "USD",
-  /** Display only; must match the WooCommerce free-shipping minimum ($150 on staging). */
-  freeShippingThreshold: 150,
+  /** Display only; must match the WooCommerce free-shipping minimum ($250, Free FedEx Ground). */
+  freeShippingThreshold: 250,
 };
 
 export function formatCartMoney(value: number) {
@@ -186,6 +193,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
   const removeItem = useCallback((key: string) => run("DELETE", "/api/cart/items", { key }), [run]);
   const clearCart = useCallback(() => run("DELETE", "/api/cart"), [run]);
+  const selectShipping = useCallback(
+    (option: ShippingOption) =>
+      run("POST", "/api/cart/shipping", { packageId: option.packageId, rateId: option.rateId }),
+    [run],
+  );
+  const applyCoupon = useCallback(
+    (code: string) => run("POST", "/api/cart/coupon", { code: code.trim() }),
+    [run],
+  );
+  const removeCoupon = useCallback(
+    (code: string) => run("DELETE", "/api/cart/coupon", { code }),
+    [run],
+  );
   const refresh = useCallback(() => run("GET", "/api/cart"), [run]);
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
@@ -207,6 +227,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       removeItem,
       updateQuantity,
       clearCart,
+      selectShipping,
+      applyCoupon,
+      removeCoupon,
       refresh,
       openCart,
       closeCart,
@@ -214,13 +237,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
       discount: cart?.discount ?? 0,
       savings: cart?.savings ?? 0,
       shipping,
+      shippingOptions: cart?.shippingOptions ?? [],
+      coupons: cart?.coupons ?? [],
       total: cart?.total ?? 0,
       itemCount: cart?.itemCount ?? 0,
       remaining,
       freeShippingProgress: Math.min(100, (subtotal / CART_SETTINGS.freeShippingThreshold) * 100),
       qualifiesForFreeShipping: items.length > 0 && (shipping != null ? shipping === 0 : remaining <= 0),
     }),
-    [items, isOpen, hydrated, pending, error, clearError, addItem, removeItem, updateQuantity, clearCart, refresh, openCart, closeCart, subtotal, cart, shipping, remaining],
+    [items, isOpen, hydrated, pending, error, clearError, addItem, removeItem, updateQuantity, clearCart, selectShipping, applyCoupon, removeCoupon, refresh, openCart, closeCart, subtotal, cart, shipping, remaining],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
