@@ -15,7 +15,13 @@ import {
   ArrowUpRight,
   Truck,
 } from "lucide-react";
-import { formatMoney } from "@/data/product-detail-config";
+import {
+  PACK_OPTIONS,
+  formatMoney,
+  getPackTier,
+  getPackTotal,
+  getPackUnitPrice,
+} from "@/data/product-detail-config";
 
 import { useCart } from "@/context/CartContext";
 import BestSeller from "./BestSeller";
@@ -159,6 +165,128 @@ function Strengths({
         })}
       </div>
     </div>
+  );
+}
+
+function Packs({
+  price,
+  quantity,
+  onSelect,
+  stock,
+}: {
+  price: number;
+  quantity: number;
+  onSelect: (size: number) => void;
+  stock: number;
+}) {
+  // The highlighted pack follows the quantity: the tier WooCommerce will price it at.
+  const activeTier = getPackTier(quantity)?.quantity;
+
+  return (
+    <section aria-labelledby="packs-title">
+      <div className="my-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2
+            id="packs-title"
+            className="text-[13px] md:text-lg font-semibold text-[#29232D]"
+          >
+            Bundle & Save
+          </h2>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-x-3 gap-y-7 pt-2 sm:gap-x-4 md:grid-cols-4">
+        {PACK_OPTIONS.map((pack, index) => {
+          const selected = activeTier === pack.quantity;
+          const unavailable = pack.quantity > stock;
+          const bottleCount = Math.min(pack.quantity, 6);
+
+          const bottlePositions = [
+            { x: 0, y: 0, z: 6 },
+            { x: -10, y: 2, z: 5 },
+            { x: 10, y: 2, z: 5 },
+            { x: -20, y: 4, z: 4 },
+            { x: 20, y: 4, z: 4 },
+            { x: 0, y: 6, z: 3 },
+          ];
+
+          const positions =
+            bottleCount === 2
+              ? [
+                  { x: -7, y: 0, z: 6 },
+                  { x: 7, y: 2, z: 5 },
+                ]
+              : bottlePositions.slice(0, bottleCount);
+
+          const discountedUnitPrice = getPackUnitPrice(price, pack.quantity);
+
+          return (
+            <button
+              key={pack.quantity}
+              type="button"
+              disabled={unavailable}
+              aria-pressed={selected}
+              onClick={() => onSelect(pack.quantity)}
+              className={`group relative flex min-w-0 flex-col items-center rounded-2xl border px-2 pt-5 pb-4 text-center transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-40 ${
+                selected
+                  ? "border-primary bg-primary/10 ring-1 ring-primary shadow-sm"
+                  : "border-primary/15 bg-white enabled:hover:-translate-y-0.5 enabled:hover:border-primary/50 enabled:hover:bg-primary/2"
+              }`}
+            >
+              {/* Savings Badge */}
+              <span
+                className={`absolute -top-3 left-1/2 flex h-6 -translate-x-1/2 items-center justify-center rounded-full px-3 text-[10px] font-bold tracking-wide whitespace-nowrap ${
+                  index === 2
+                    ? "bg-linear-to-r from-primary-dark to-primary text-white"
+                    : "border border-primary/20 bg-secondary text-white"
+                }`}
+              >
+                {pack.discountPercent > 0
+                  ? `SAVE ${pack.discountPercent}%`
+                  : "STANDARD"}
+              </span>
+
+              {/* Product Vials */}
+              <span className="relative flex h-[60px] w-full items-center justify-center transition-transform duration-300 group-hover:-translate-y-1 sm:h-[70px]">
+                {positions.map((position, index) => (
+                  <span
+                    key={index}
+                    className="absolute h-full w-[28px] sm:w-[36px]"
+                    style={{
+                      left: `calc(50% + ${position.x}px)`,
+                      bottom: `${position.y}px`,
+                      transform: "translateX(-50%)",
+                      zIndex: position.z,
+                    }}
+                  >
+                    <Image
+                      src="/assets-t/pack.png"
+                      alt=""
+                      fill
+                      sizes="(min-width: 640px) 36px, 28px"
+                      className="object-contain object-bottom drop-shadow-sm"
+                    />
+                  </span>
+                ))}
+              </span>
+
+              {/* Pack Quantity */}
+              <span className="font-heading mt-3 text-sm leading-tight font-bold text-dark uppercase sm:text-base">
+                {pack.label}
+              </span>
+
+              {/* Unit Price */}
+              <span className="mt-2 text-xs font-medium text-muted">
+                <strong className="font-semibold text-dark">
+                  {formatMoney(discountedUnitPrice)}
+                </strong>{" "}
+                each
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
@@ -353,8 +481,8 @@ export default function ProductDetails({ product }: { product: Product }) {
   const unitPrice = Number(variant?.price ?? 0);
   const hasPrice = variant?.price != null && Number.isFinite(unitPrice);
 
-  // Display only: WooCommerce prices the cart (no pack discounts).
-  const totalPrice = Math.round(quantity * unitPrice * 100) / 100;
+  // Preview only: WooCommerce prices the cart line with the same pack tiers.
+  const totalPrice = getPackTotal(unitPrice, quantity);
 
   const totalBottles = quantity;
 
@@ -426,7 +554,10 @@ export default function ProductDetails({ product }: { product: Product }) {
 
   const changeVariant = (index: number) => {
     setVariantIndex(index);
-    setQuantity(1);
+  };
+
+  const changePack = (size: number) => {
+    setQuantity(size);
   };
   const handleAddToCart = async () => {
     if (!variant || !canAdd) {
@@ -591,6 +722,13 @@ export default function ProductDetails({ product }: { product: Product }) {
                   setIndex={changeVariant}
                 />
               </div>
+
+              <Packs
+                price={unitPrice}
+                quantity={quantity}
+                onSelect={changePack}
+                stock={variant?.inStock === false ? 0 : stock}
+              />
 
               <div className="mt-5 flex items-center gap-3 rounded-xl border border-primary/15 bg-accent-light/60 px-4 py-3 text-sm text-secondary">
                 <Package size={20} className="shrink-0 text-primary-dark" />

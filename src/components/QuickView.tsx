@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from "react";
 import Image from "next/image";
 import {
   BadgeCheck,
+  Check,
   FlaskConical,
   Minus,
   Plus,
@@ -14,7 +15,13 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import type { Product } from "@/data/products";
-import { formatMoney } from "@/data/product-detail-config";
+import {
+  PACK_OPTIONS,
+  formatMoney,
+  getPackTier,
+  getPackTotal,
+  getPackUnitPrice,
+} from "@/data/product-detail-config";
 
 export default function QuickView({
   product,
@@ -36,8 +43,15 @@ export default function QuickView({
   const hasPrice = variant?.price != null;
   const unitPrice = hasPrice ? Number(variant.price) : 0;
 
-  // Display only: WooCommerce prices the cart (no pack discounts).
-  const totalPrice = Math.round(quantity * unitPrice * 100) / 100;
+  // Preview only: WooCommerce prices the cart line with the same pack tiers.
+  const totalPrice = getPackTotal(unitPrice, quantity);
+  const activeTier = getPackTier(quantity)?.quantity;
+
+  /* What the pack saves versus buying the same vials at the normal price. */
+  const savings = Math.max(
+    0,
+    Math.round((quantity * unitPrice - totalPrice) * 100) / 100
+  );
 
   const stock =
     variant?.stock == null ? Infinity : Math.max(0, Number(variant.stock));
@@ -62,10 +76,6 @@ export default function QuickView({
       window.removeEventListener("keydown", handleEscape);
     };
   }, [onClose]);
-
-  useEffect(() => {
-    setQuantity(1);
-  }, [selectedVariant]);
 
   const handleAddToCart = async () => {
     if (!canAdd) return;
@@ -251,6 +261,103 @@ export default function QuickView({
               </div>
             </div>
 
+            {/* Bundle & Save — selectable tiles */}
+            <div className="mt-4 sm:mt-5">
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <span className="font-sans text-[11px] font-bold tracking-[0.16em] text-muted uppercase">
+                  Bundle &amp; Save
+                </span>
+                <span className="font-sans text-[11px] font-medium text-muted">
+                  Up to 20% off
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                {PACK_OPTIONS.map((item, index) => {
+                  const selected = activeTier === item.quantity;
+                  const unavailable =
+                    variant?.inStock === false || item.quantity > stock;
+                  const vialCount = Math.min(item.quantity, 3);
+
+                  const discountedUnitPrice = getPackUnitPrice(
+                    unitPrice,
+                    item.quantity
+                  );
+
+                  return (
+                    <button
+                      key={item.quantity}
+                      type="button"
+                      disabled={unavailable}
+                      aria-pressed={selected}
+                      onClick={() => setQuantity(item.quantity)}
+                      className={`group relative flex min-w-0 items-center gap-2 rounded-xl border p-2 pr-2 text-left sm:gap-3 sm:rounded-2xl sm:p-2.5 sm:pr-3 transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-40 ${
+                        selected
+                          ? "border-primary bg-linear-to-br from-primary/10 to-white shadow-[0_8px_20px_-12px_rgba(13,195,234,0.8)]"
+                          : "border-border bg-white enabled:hover:border-primary/50"
+                      }`}
+                    >
+                      {/* Radio dot */}
+                      <span
+                        aria-hidden="true"
+                        className={`hidden size-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors sm:flex ${
+                          selected
+                            ? "border-primary bg-primary text-white"
+                            : "border-primary/30 bg-white text-transparent"
+                        }`}
+                      >
+                        <Check size={11} strokeWidth={3.5} />
+                      </span>
+
+                      {/* Mini vial stack */}
+                      <span className="relative hidden h-11 w-10 shrink-0 sm:block">
+                        {Array.from({ length: vialCount }, (_, vialIndex) => (
+                          <span
+                            key={vialIndex}
+                            className="absolute bottom-0 h-full w-5"
+                            style={{
+                              left: `${vialIndex * 9}px`,
+                              zIndex: vialCount - vialIndex,
+                            }}
+                          >
+                            <Image
+                              src="/assets-t/pack.png"
+                              alt=""
+                              fill
+                              sizes="20px"
+                              className="object-contain object-bottom drop-shadow-sm"
+                            />
+                          </span>
+                        ))}
+                      </span>
+
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="font-heading text-[13px] leading-tight font-bold text-secondary sm:text-sm">
+                          {item.label}
+                        </span>
+                        <span className="mt-0.5 font-sans text-[11px] text-muted sm:text-xs">
+                          <strong className="font-semibold text-secondary">
+                            {formatMoney(discountedUnitPrice)}
+                          </strong>{" "}
+                          / vial
+                        </span>
+                      </span>
+
+                      <span
+                        className={`shrink-0 rounded-lg px-1.5 py-1 font-heading text-[10px] font-bold sm:px-2 sm:text-[11px] ${
+                          index === PACK_OPTIONS.length - 1
+                            ? "bg-primary text-white"
+                            : "bg-primary/12 text-primary-dark"
+                        }`}
+                      >
+                        −{item.discountPercent}%
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Quantity + Add to cart */}
             <div className="sticky bottom-0 z-10 -mx-4 mt-auto border-t border-border bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pt-6 sm:pb-0 sm:backdrop-blur-none">
               <div className="flex w-full min-w-0 items-center gap-2 sm:gap-3">
@@ -309,12 +416,20 @@ export default function QuickView({
               </div>
 
               <p className="mt-2 flex min-h-5 items-center justify-center gap-1.5 font-sans text-[11px] text-muted sm:mt-3 sm:text-xs">
-                <ShieldCheck
-                  size={13}
-                  className="text-primary-dark"
-                  aria-hidden="true"
-                />
-                Secure checkout · For laboratory research use only
+                {savings > 0 ? (
+                  <span className="font-semibold text-primary-dark">
+                    You save {formatMoney(savings)} with this bundle
+                  </span>
+                ) : (
+                  <>
+                    <ShieldCheck
+                      size={13}
+                      className="text-primary-dark"
+                      aria-hidden="true"
+                    />
+                    Secure checkout · For laboratory research use only
+                  </>
+                )}
               </p>
 
               {cartError && (

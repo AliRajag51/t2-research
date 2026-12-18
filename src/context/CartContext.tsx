@@ -59,6 +59,7 @@ interface CartContextValue {
   closeCart: () => void;
   subtotal: number;
   discount: number;
+  savings: number;
   /** WooCommerce shipping for the cart, or null until WooCommerce has a rate. */
   shipping: number | null;
   /** Shipping rates WooCommerce offers for this cart; the selected one is charged. */
@@ -234,6 +235,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       closeCart,
       subtotal,
       discount: cart?.discount ?? 0,
+      savings: cart?.savings ?? 0,
       shipping,
       shippingOptions: cart?.shippingOptions ?? [],
       coupons: cart?.coupons ?? [],

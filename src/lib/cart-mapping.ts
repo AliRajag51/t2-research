@@ -109,6 +109,9 @@ export interface CartView {
   itemCount: number;
   currency: string;
   subtotal: number;
+  /** Already included in the subtotal: WooCommerce's regular price minus the price it
+   *  charges, over all lines (Bundle & Save pack discounts, and any sale prices). */
+  savings: number;
   discount: number;
   /** null until WooCommerce has a shipping address/rate. */
   shipping: number | null;
@@ -128,6 +131,7 @@ export const EMPTY_CART: CartView = {
   itemCount: 0,
   currency: "USD",
   subtotal: 0,
+  savings: 0,
   discount: 0,
   shipping: null,
   tax: 0,
@@ -154,6 +158,14 @@ function clean(text: string, max = 300) {
   return decodeEntities(text.replace(/<[^>]*>/g, "")).trim().slice(0, max);
 }
 
+/** Whole minor units (cents) saved against WooCommerce's regular prices, in integers. */
+function lineSavings(items: z.infer<typeof storeCartSchema>["items"]): number {
+  return items.reduce((total, item) => {
+    const saved = Number(item.prices.regular_price) - Number(item.prices.price);
+    return total + (Number.isFinite(saved) && saved > 0 ? saved * item.quantity : 0);
+  }, 0);
+}
+
 /** Throws if the payload is not a Store API cart (the caller treats that as a backend error). */
 export function mapStoreCart(payload: unknown, baseUrl: string): CartView {
   const cart = storeCartSchema.parse(payload);
@@ -178,6 +190,7 @@ export function mapStoreCart(payload: unknown, baseUrl: string): CartView {
     itemCount: cart.items_count,
     currency: cart.totals.currency_code,
     subtotal: toMajor(cart.totals.total_items, unit),
+    savings: lineSavings(cart.items) / 10 ** unit,
     discount: toMajor(cart.totals.total_discount, unit),
     shipping:
       cart.needs_shipping && cart.totals.total_shipping !== null

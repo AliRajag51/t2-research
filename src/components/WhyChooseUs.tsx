@@ -47,6 +47,90 @@ const features = [
   },
 ];
 
+function Molecule({ className = "" }: { className?: string }) {
+  const atoms = [
+    [65, 105],
+    [115, 76],
+    [165, 105],
+    [165, 163],
+    [115, 192],
+    [65, 163],
+    [215, 76],
+    [265, 105],
+    [265, 163],
+    [315, 192],
+    [365, 163],
+    [365, 105],
+    [315, 76],
+    [215, 18],
+    [315, 18],
+    [115, 242],
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 440 280"
+      fill="none"
+      aria-hidden="true"
+      className={`pointer-events-none ${className}`}
+    >
+      {/* Secondary Molecular Structure */}
+      <g fill="none" stroke="currentColor" strokeWidth="1.2" opacity="0.25">
+        <path d="M310 20 350 -3 390 20V66L350 89 310 66Z" />
+        <path d="M390 66 430 89V135L390 158" />
+        <path d="M15 205 55 182 95 205V251L55 274 15 251Z" />
+      </g>
+
+      {/* Main Molecular Bonds */}
+      <g
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M65 105 115 76 165 105V163L115 192 65 163Z" />
+        <path d="M165 105 215 76 265 105" />
+        <path d="M265 105 315 76 365 105V163L315 192 265 163Z" />
+        <path d="M215 76V18M315 76V18M115 192V242" />
+        <path d="M65 105 25 82M365 105 405 82M365 163 405 186" />
+
+        {/* Double Bonds */}
+        <path d="M78 109 115 88M153 112V156M78 159 115 181" />
+        <path d="M278 109 315 88M353 112V156M278 159 315 181" />
+      </g>
+
+      {/* Molecular Atoms */}
+      {atoms.map(([x, y], index) => (
+        <g key={index}>
+          <circle
+            cx={x}
+            cy={y}
+            r={index % 3 === 0 ? 7 : 5}
+            fill="white"
+            fillOpacity="0.85"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <circle
+            cx={x}
+            cy={y}
+            r={index % 3 === 0 ? 3 : 2}
+            fill="currentColor"
+          />
+        </g>
+      ))}
+
+      {/* Atomic Halos */}
+      <g fill="none" stroke="currentColor" strokeWidth="1" opacity="0.4">
+        <circle cx="115" cy="76" r="14" />
+        <circle cx="265" cy="105" r="14" />
+        <circle cx="315" cy="192" r="12" />
+      </g>
+    </svg>
+  );
+}
+
 function FeatureCard({
   feature,
   index,
@@ -120,12 +204,24 @@ export default function WhyChooseUs() {
       aria-labelledby="why-title"
       className="relative isolate overflow-hidden bg-linear-to-br from-accent-light via-white to-primary/10 px-4 py-12 sm:px-6 md:py-16 lg:px-8"
     >
+      {/* Molecular Background Decorations */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      >
+        {/* Top Left Molecule */}
+        <Molecule className="absolute top-[-12px] left-[-40px] w-[260px] rotate-12 text-primary opacity-30 sm:top-[-18px] sm:left-[-55px] sm:w-[360px] lg:top-[-28px] lg:left-[-70px] lg:w-[430px]" />
+
+        {/* Bottom Right Molecule */}
+        <Molecule className="absolute right-[-45px] bottom-[-35px] w-[280px] rotate-[190deg] text-primary opacity-35 sm:right-[-60px] sm:bottom-[-45px] sm:w-[380px] lg:right-[-70px] lg:bottom-[-55px] lg:w-[460px]" />
+      </div>
+
       <Script
         src="https://cdn.lordicon.com/lordicon.js"
         strategy="lazyOnload"
       />
 
-      <div className="mx-auto max-w-7xl">
+      <div className="relative z-10 mx-auto max-w-7xl">
         {/* Section Header */}
         <header className="mx-auto mb-8 max-w-3xl text-center sm:mb-10">
           <h2 id="why-title" data-aos="fade-up" className="section-heading">

@@ -80,6 +80,7 @@ _Last updated: 2026-12-14_
 - Heavy frontend dependency set (`PERFORMANCE_OPTIMIZATION.md`).
 
 ## Latest technical decisions
+- **Bundle & Save restored (2026-12-14, owner):** WooCommerce charges the tiers through the small T2 Pack Discounts plugin; the storefront previews them. Plugin installed and tested on t2researchlabs.com; storefront code merged to main 2026-12-14.
 - **Checkout and thank-you page on WordPress (ADR-1 restored, 2026-12-14):** "Proceed to Checkout" → `/api/checkout` → Core handoff → WooCommerce checkout (Cash on delivery) → WooCommerce thank-you page → "Back to shop" → `/api/cart/adopt`. Implemented; live test pending (staging host unreachable during the change).
 - ~~Hosted WooCommerce checkout via single-use handoff (ADR-1)~~ superseded 2026-12-14 by the owner: on-site checkout form, WooCommerce Store API checkout processes the order. Implemented. Future card gateways must support the WooCommerce block/Store API checkout.
 - Store API for catalogue and cart; no GraphQL (ADR-2). Proposed.

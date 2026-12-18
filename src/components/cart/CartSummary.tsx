@@ -145,7 +145,7 @@ function ShippingRows() {
 }
 
 export default function CartSummary() {
-  const { subtotal, discount, total } = useCart();
+  const { subtotal, savings, discount, total } = useCart();
 
   return (
     <div className="space-y-3">
@@ -163,7 +163,14 @@ export default function CartSummary() {
       )}
 
       <div className="flex items-center justify-between gap-3 text-sm">
-        <span className="text-dark">Subtotal</span>
+        <span className="text-dark">
+          Subtotal
+          {savings > 0 && (
+            <span className="block text-xs font-medium text-primary-dark">
+              Includes {formatCartMoney(savings)} bundle savings
+            </span>
+          )}
+        </span>
         <span className="font-semibold text-dark tabular-nums">{formatCartMoney(subtotal)}</span>
       </div>
 

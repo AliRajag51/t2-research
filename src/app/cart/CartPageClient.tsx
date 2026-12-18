@@ -50,7 +50,7 @@ const CHECKOUT_NOTICES = {
 export type CheckoutNotice = keyof typeof CHECKOUT_NOTICES;
 
 export default function CartPageClient({ notice }: { notice?: CheckoutNotice }) {
-  const { items, itemCount, subtotal, discount, shipping, total, hydrated, clearCart } = useCart();
+  const { items, itemCount, subtotal, savings, discount, shipping, total, hydrated, clearCart } = useCart();
 
   const hasItems = hydrated && items.length > 0;
 
@@ -212,6 +212,19 @@ export default function CartPageClient({ notice }: { notice?: CheckoutNotice }) 
                         {formatCartMoney(subtotal)}
                       </span>
                     </div>
+
+                    {savings > 0 && (
+                      <div className="flex items-center justify-between gap-4 text-primary">
+                        <span className="flex items-center gap-2 font-medium">
+                          <Sparkles size={15} strokeWidth={1.7} />
+                          Bundle Savings (included)
+                        </span>
+
+                        <span className="font-semibold">
+                          {formatCartMoney(savings)}
+                        </span>
+                      </div>
+                    )}
 
                     {discount > 0 && (
                       <div className="flex items-center justify-between gap-4 text-primary">
