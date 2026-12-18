@@ -2,14 +2,15 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ShoppingBag, ArrowUpRight, Trash2, X } from "lucide-react";
-import { formatCartMoney, useCart } from "@/context/CartContext";
+import { ShoppingBag, ArrowRight, Trash2, X } from "lucide-react";
+import { useCart } from "@/context/CartContext";
 import CartLineItem from "./CartLineItem";
+import CartSummary from "./CartSummary";
 import CartSuggestions from "./CartSuggestions";
 import FreeShippingProgress from "./FreeShippingProgress";
 
 export default function CartDrawer() {
-  const { isOpen, closeCart, clearCart, items, itemCount, subtotal, hydrated, error, clearError } =
+  const { isOpen, closeCart, clearCart, items, itemCount, hydrated, error, clearError } =
     useCart();
 
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -221,16 +222,8 @@ export default function CartDrawer() {
             ===================================== */}
 
             <footer className="shrink-0 border-t border-primary/15 bg-linear-to-b from-white to-primary/5 px-3.5 pt-4 pb-[calc(16px+env(safe-area-inset-bottom))] shadow-[0_-8px_25px_rgba(0,0,0,0.03)] sm:px-5">
-              {/* Subtotal */}
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-dark">Subtotal</p>
-                </div>
-
-                <span className="font-heading text-xl font-bold tracking-tight text-primary-dark sm:text-2xl">
-                  {formatCartMoney(subtotal)}
-                </span>
-              </div>
+              {/* Coupon, shipping, subtotal, total (all from WooCommerce) */}
+              {items.length > 0 && <CartSummary />}
 
               {/* Cart Actions */}
               <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3">
@@ -246,9 +239,10 @@ export default function CartDrawer() {
                   <a
                     href="/api/checkout"
                     onClick={closeCart}
-                    className="btn-primary h-11 min-w-0 px-3 text-xs sm:h-11 sm:px-4 sm:text-sm"
+                    className="btn-primary h-11 min-w-0 gap-2 px-3 text-xs sm:h-11 sm:px-4 sm:text-sm"
                   >
-                    Proceed to Checkout
+                    Checkout
+                    <ArrowRight size={16} aria-hidden="true" />
                   </a>
                 ) : (
                   <button
@@ -256,7 +250,7 @@ export default function CartDrawer() {
                     disabled
                     className="btn-primary h-11 min-w-0 px-3 text-xs sm:h-11 sm:px-4 sm:text-sm"
                   >
-                    Proceed to Checkout
+                    Checkout
                   </button>
                 )}
               </div>

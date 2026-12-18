@@ -23,7 +23,10 @@ export type CartChange =
   | { type: "add"; id: number; quantity: number }
   | { type: "update"; key: string; quantity: number }
   | { type: "remove"; key: string }
-  | { type: "clear" };
+  | { type: "clear" }
+  | { type: "shipping"; packageId: number; rateId: string }
+  | { type: "apply-coupon"; code: string }
+  | { type: "remove-coupon"; code: string };
 
 function cartKey(): string {
   if (!env.CART_SESSION_KEY || !env.WOOCOMMERCE_URL) {
@@ -141,6 +144,15 @@ function send(change: CartChange, token: string) {
       return storeCartCall("POST", "cart/remove-item", token, { key: change.key });
     case "clear":
       return storeCartCall("DELETE", "cart/items", token);
+    case "shipping":
+      return storeCartCall("POST", "cart/select-shipping-rate", token, {
+        package_id: change.packageId,
+        rate_id: change.rateId,
+      });
+    case "apply-coupon":
+      return storeCartCall("POST", "cart/apply-coupon", token, { code: change.code });
+    case "remove-coupon":
+      return storeCartCall("POST", "cart/remove-coupon", token, { code: change.code });
   }
 }
 

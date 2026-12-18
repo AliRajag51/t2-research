@@ -54,3 +54,10 @@ test("exposes WooCommerce shipping choices and payment gateways", () => {
   odd.payment_methods = ["cod", "<script>"];
   assert.deepEqual(mapStoreCart(odd, BASE).paymentMethods, ["cod"]);
 });
+
+test("exposes applied coupons with WooCommerce's discount", () => {
+  assert.deepEqual(mapStoreCart(sample, BASE).coupons, []);
+  const withCoupon = structuredClone(sample) as Record<string, unknown>;
+  withCoupon.coupons = [{ code: "welcome10", totals: { total_discount: "400", currency_minor_unit: 2 } }];
+  assert.deepEqual(mapStoreCart(withCoupon, BASE).coupons, [{ code: "welcome10", discount: 4 }]);
+});

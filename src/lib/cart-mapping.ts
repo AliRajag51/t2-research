@@ -65,6 +65,13 @@ export const storeCartSchema = z
           .passthrough(),
       )
       .default([]),
+    coupons: z
+      .array(
+        z
+          .object({ code: z.string(), totals: z.object({ total_discount: money }).passthrough() })
+          .passthrough(),
+      )
+      .default([]),
     payment_methods: z.array(z.string()).default([]),
   })
   .passthrough();
@@ -92,6 +99,11 @@ export interface ShippingOption {
   selected: boolean;
 }
 
+export interface AppliedCoupon {
+  code: string;
+  discount: number;
+}
+
 export interface CartView {
   items: CartLine[];
   itemCount: number;
@@ -105,6 +117,8 @@ export interface CartView {
   notices: string[];
   /** Shipping choices WooCommerce offers for this cart (first package). */
   shippingOptions: ShippingOption[];
+  /** Coupons WooCommerce accepted, with the discount it computed for each. */
+  coupons: AppliedCoupon[];
   /** Enabled WooCommerce payment gateway ids, e.g. ["cod"]. */
   paymentMethods: string[];
 }
@@ -120,6 +134,7 @@ export const EMPTY_CART: CartView = {
   total: 0,
   notices: [],
   shippingOptions: [],
+  coupons: [],
   paymentMethods: [],
 };
 
@@ -180,6 +195,10 @@ export function mapStoreCart(payload: unknown, baseUrl: string): CartView {
         selected: rate.selected,
       })),
     ),
+    coupons: cart.coupons.map((coupon) => ({
+      code: clean(coupon.code, 60),
+      discount: toMajor(coupon.totals.total_discount, unit),
+    })),
     paymentMethods: cart.payment_methods.filter((id) => /^[a-z0-9_-]{1,40}$/i.test(id)),
   };
 }

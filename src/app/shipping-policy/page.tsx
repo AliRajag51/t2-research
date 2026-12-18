@@ -27,8 +27,9 @@ const sections = [
       "We offer straightforward shipping rates with complimentary standard delivery for qualifying purchases.",
     ],
     items: [
-      "Standard Shipping: A flat rate of $9.95 per order within the United States.",
-      "Free Shipping: Available on orders exceeding $200.",
+      "FedEx Ground Shipping: $15 per order within the United States.",
+      "FedEx Priority Shipping (2-Day): $25 per order within the United States.",
+      "Free FedEx Ground Shipping: Available on orders over $250.",
       "Applicable shipping charges are displayed at checkout before order confirmation.",
     ],
   },
