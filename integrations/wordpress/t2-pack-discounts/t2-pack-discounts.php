@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       T2 Pack Discounts
  * Description:       Bundle & Save for T2 Research Labs: 2 vials 5% off, 3–4 vials 10%, 5–9 vials 15%, 10+ vials 20%, per cart line (one strength of one product). WooCommerce calculates and charges it; the storefront only previews it.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  woocommerce
@@ -17,6 +17,8 @@
  * keep both in step. Turn it off with the option t2_pack_discounts_enabled = no
  * or by deactivating the plugin. It never stacks with Elite Edge Commerce's own
  * pack offers: if those are loaded (full mode), this plugin stands aside.
+ * Products in the product category with slug EXCLUDED_CATEGORY (research
+ * supplies such as reconstitution solution) never get a pack discount.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -30,6 +32,9 @@ final class T2_Pack_Discounts {
 		3  => 10,
 		2  => 5,
 	);
+
+	/** Product category slug whose products are never pack-discounted. Storefront: NO_BUNDLE_CATEGORY. */
+	const EXCLUDED_CATEGORY = 'research-supplies';
 
 	/** Order item meta key recording the percent applied. */
 	const ORDER_META = '_t2_pack_discount_percent';
@@ -55,12 +60,13 @@ final class T2_Pack_Discounts {
 		return 0;
 	}
 
-	/** Simple products and variations with a price, sold in quantities. */
+	/** Simple products and variations with a price, sold in quantities, outside the excluded category. */
 	public static function eligible( $product ): bool {
 		return $product instanceof WC_Product
 			&& $product->is_type( array( 'simple', 'variation' ) )
 			&& ! $product->is_sold_individually()
 			&& (float) $product->get_price( 'edit' ) > 0
+			&& ! has_term( self::EXCLUDED_CATEGORY, 'product_cat', $product->get_parent_id() ?: $product->get_id() )
 			&& (bool) apply_filters( 't2_pack_discount_eligible', true, $product );
 	}
 

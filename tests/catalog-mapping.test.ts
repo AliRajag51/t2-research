@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { mapCatalogPage, plainText, decodeEntities } from "../src/lib/catalog-mapping.ts";
+import { mapCatalogPage, plainText, decodeEntities, NO_BUNDLE_CATEGORY } from "../src/lib/catalog-mapping.ts";
 
 const BASE = "https://likely-darkred-hornet-34.hostingersite.com";
 // Real Store API response from staging (products 12 BPC-157 simple, 13 GHK-Cu variable).
@@ -34,6 +34,19 @@ test("maps a simple product to one variant keyed by product id", () => {
   assert.equal(bpc.variants[0]?.id, "12");
   assert.equal(bpc.variants[0]?.label, "10mg");
   assert.equal(bpc.variants[0]?.price, 45);
+});
+
+test("Research Supplies products are not bundle-eligible; others are", () => {
+  const { products } = mapCatalogPage(sample, BASE);
+  assert.ok(products.length > 0);
+  for (const p of products) assert.equal(p.bundleEligible, true);
+
+  const raw = structuredClone(sample[0]) as { categories: { id: number; name: string; slug: string }[] };
+  raw.categories = [{ id: 99, name: "Research Supplies", slug: NO_BUNDLE_CATEGORY }];
+  const { products: supplies, skipped } = mapCatalogPage([raw], BASE);
+  assert.equal(skipped.length, 0);
+  assert.equal(supplies[0]?.bundleEligible, false);
+  assert.equal(supplies[0]?.category, "Research Supplies");
 });
 
 test("drops images that are not on the WordPress uploads path", () => {

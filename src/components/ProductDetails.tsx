@@ -482,7 +482,10 @@ export default function ProductDetails({ product }: { product: Product }) {
   const hasPrice = variant?.price != null && Number.isFinite(unitPrice);
 
   // Preview only: WooCommerce prices the cart line with the same pack tiers.
-  const totalPrice = getPackTotal(unitPrice, quantity);
+  const bundleEligible = product.bundleEligible !== false;
+  const totalPrice = bundleEligible
+    ? getPackTotal(unitPrice, quantity)
+    : Math.round(unitPrice * quantity * 100) / 100;
 
   const totalBottles = quantity;
 
@@ -723,12 +726,14 @@ export default function ProductDetails({ product }: { product: Product }) {
                 />
               </div>
 
-              <Packs
-                price={unitPrice}
-                quantity={quantity}
-                onSelect={changePack}
-                stock={variant?.inStock === false ? 0 : stock}
-              />
+              {bundleEligible && (
+                <Packs
+                  price={unitPrice}
+                  quantity={quantity}
+                  onSelect={changePack}
+                  stock={variant?.inStock === false ? 0 : stock}
+                />
+              )}
 
               <div className="mt-5 flex items-center gap-3 rounded-xl border border-primary/15 bg-accent-light/60 px-4 py-3 text-sm text-secondary">
                 <Package size={20} className="shrink-0 text-primary-dark" />

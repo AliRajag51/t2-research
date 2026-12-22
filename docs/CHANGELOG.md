@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-22: New price list; Research Supplies without Bundle & Save
+
+- WooCommerce (live, data only): 31 regular prices updated to the owner's "T2 Suggested List" (KLOW unchanged). Names and SKUs unchanged; T2-1-SM = Semaglutide 20mg. Backup of previous prices/descriptions: `.local-data/backups/woo-products-before-price-update-2026-12-22.json` (not in Git).
+- WooCommerce (live): new category Research Supplies (`research-supplies`, id 31); draft products Reconstitution Solution 10ml (id 95) and Acetic Acid 10ml (id 96), $10 each, no images yet.
+- T2 Pack Discounts 1.1.0: products in `research-supplies` are never pack-discounted (`EXCLUDED_CATEGORY`).
+- Storefront: `Product.bundleEligible` (false for `research-supplies`, `NO_BUNDLE_CATEGORY` in `src/lib/catalog-mapping.ts`); product page and quick view hide Bundle & Save and preview the plain price for those products. Test added in `tests/catalog-mapping.test.ts`.
+- Verified: typecheck, lint on changed files, `npm test` 25/25. Not yet verified: plugin 1.1.0 on the live site, storefront change in production.
+
 ## 2026-12-22: Minimum age 18 (was 21)
 - **Owner decision:** visitors must be 18 or older.
 - **Files modified:** `src/components/ResearcherGate.tsx` (age-gate badge "18+", checkbox "I am 18 years of age or older.", leave link "Under 18 or not a researcher?"), `src/app/terms-and-conditions/page.tsx` (purchaser age "at least 18").

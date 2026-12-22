@@ -45,6 +45,8 @@ export interface Product {
   lot?: string;
   laboratory?: string;
   method?: string;
+  /** False for products WooCommerce never pack-discounts (Research Supplies category): no Bundle & Save. */
+  bundleEligible?: boolean;
 }
 
 export interface ProductCertificate {

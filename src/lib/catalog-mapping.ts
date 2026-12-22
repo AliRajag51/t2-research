@@ -120,6 +120,9 @@ function strengthOf(product: StoreProduct) {
   return attr?.terms[0]?.name ?? "";
 }
 
+/** Category slug the T2 Pack Discounts plugin excludes (its EXCLUDED_CATEGORY); keep both in step. */
+export const NO_BUNDLE_CATEGORY = "research-supplies";
+
 /** Maps one validated Store API product. `baseUrl` is the configured WordPress URL. */
 export function mapStoreProduct(p: StoreProduct, baseUrl: string): Product {
   const unit = p.prices.currency_minor_unit;
@@ -171,6 +174,7 @@ export function mapStoreProduct(p: StoreProduct, baseUrl: string): Product {
     coa,
     storage: research?.storage || undefined,
     batch: research?.batch || undefined,
+    bundleEligible: !p.categories.some((c) => c.slug === NO_BUNDLE_CATEGORY),
   };
 }
 
