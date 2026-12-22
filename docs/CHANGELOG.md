@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-22: Minimum age 18 (was 21)
+- **Owner decision:** visitors must be 18 or older.
+- **Files modified:** `src/components/ResearcherGate.tsx` (age-gate badge "18+", checkbox "I am 18 years of age or older.", leave link "Under 18 or not a researcher?"), `src/app/terms-and-conditions/page.tsx` (purchaser age "at least 18").
+- Visitors who already confirmed the gate on a browser are not asked again (same storage key).
+- **Testing:** typecheck (src) clean, ESLint 0 errors. Not checked in a browser (text-only change).
+
 ## 2026-12-18: Cart drawer shows shipping, coupon and total (NextGen-style footer)
 - **Cart drawer footer** (`src/components/cart/CartSummary.tsx`, used by `CartDrawer.tsx`): "Have a coupon?" (expands to a code field; applied coupons shown as removable chips), shipping rows from WooCommerce (one rate: name + price; several: radio choices; $0 shows FREE), discount (when any), subtotal, and a large total, then "View cart" / "Checkout →". Every amount is printed from the WooCommerce cart; nothing is computed in Next.js.
 - **New routes:** `POST /api/cart/shipping` `{ packageId, rateId }` → Store API `cart/select-shipping-rate`; `POST`/`DELETE /api/cart/coupon` `{ code }` → `cart/apply-coupon` / `cart/remove-coupon`. Same-origin check, Zod validation, no retries. `CartView` gains `coupons`; the cart context exposes `shippingOptions`, `coupons`, `selectShipping`, `applyCoupon`, `removeCoupon`.

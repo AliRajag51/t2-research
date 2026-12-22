@@ -12,7 +12,7 @@ const sections = [
     paragraphs: [
       "By accessing the T² Research Labs website or placing an order, you agree to these Terms & Conditions.",
       "All products are supplied exclusively for scientific, analytical, and laboratory research. Our compounds are not intended for human or animal consumption, clinical applications, or therapeutic use.",
-      "By purchasing from our website, you confirm that you are at least 21 years of age and acquiring products for legitimate research purposes.",
+      "By purchasing from our website, you confirm that you are at least 18 years of age and acquiring products for legitimate research purposes.",
     ],
     items: [
       "Follow appropriate laboratory safety and handling procedures.",

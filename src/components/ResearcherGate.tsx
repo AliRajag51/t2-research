@@ -19,7 +19,7 @@ const STORAGE_KEY = "ascend-researcher-verified-v1";
 const EXIT_URL = "https://www.google.com/";
 
 const ATTESTATIONS = [
-  "I am 21 years of age or older.",
+  "I am 18 years of age or older.",
   "I am a qualified researcher purchasing for in-vitro laboratory research only. These compounds are not for human or veterinary use and not for consumption of any kind.",
 ] as const;
 
@@ -262,7 +262,7 @@ export default function ResearcherGate({ children }: ResearcherGateProps) {
             </div>
 
             <h1 id="verification-title">
-              <span className={styles.age}>21+</span> Verify before you{" "}
+              <span className={styles.age}>18+</span> Verify before you{" "}
               <em>enter.</em>
             </h1>
             <p id="verification-description" className={styles.intro}>
@@ -322,7 +322,7 @@ export default function ResearcherGate({ children }: ResearcherGateProps) {
             </p>
 
             <div className={styles.decline}>
-              <span>Under 21 or not a researcher?</span>
+              <span>Under 18 or not a researcher?</span>
               <button type="button" onClick={leaveSite} disabled={exiting}>
                 {exiting ? "Leaving…" : "Leave site"}
               </button>
