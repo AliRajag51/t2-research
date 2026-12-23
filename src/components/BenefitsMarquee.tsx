@@ -5,7 +5,7 @@ import Script from "next/script";
 
 const benefits = [
   { title: "≥99% Verified Purity", icon: "/icons/content.json" },
-  { title: "5X Batch Testing", icon: "/icons/network.json" },
+  { title: "8X Batch Testing", icon: "/icons/network.json" },
   { title: "Same-Day Dispatch", icon: "/icons/truck.json" },
   { title: "Independent US Lab Testing", icon: "/icons/verified.json" },
   { title: "Secure Packaging", icon: "/icons/package.json" },

@@ -23,7 +23,7 @@ const chromatograms = [
   "M0 65 C15 59 22 70 35 65 S55 60 65 65 L100 65 C111 65 113 53 121 53 S132 65 142 65 C155 65 157 10 169 10 S183 65 198 65 L240 65",
 ];
 
-/* The five tests every batch goes through (same list as the 5X Testing section). */
+/* Tests every batch goes through (shown with the 8X Testing badge). */
 const batchTests = [
   "Identity",
   "Purity",
@@ -204,12 +204,12 @@ function ReportCard({ report, index }: { report: Report; index: number }) {
         <div className="flex items-center justify-between gap-2 py-2">
           <dt className="text-muted">Batch Testing</dt>
           <dd className="inline-flex items-center rounded-full bg-primary/12 px-2.5 py-0.5 font-heading text-xs font-bold text-primary-dark">
-            5X Tested
+            8X Tested
           </dd>
         </div>
       </dl>
 
-      {/* Five tests per batch */}
+      {/* Tests per batch */}
       <ul
         aria-label="Tests performed on every batch"
         className="mb-3 flex flex-wrap gap-1.5"

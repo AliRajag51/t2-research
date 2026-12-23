@@ -89,7 +89,7 @@ export default function QuickView({
   };
 
   const highlights = [
-    { icon: BadgeCheck, label: "5X Tested" },
+    { icon: BadgeCheck, label: "8X Tested" },
     { icon: ShieldCheck, label: "≥99% Purity" },
     { icon: Truck, label: "Same-Day Dispatch" },
   ];

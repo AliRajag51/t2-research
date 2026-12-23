@@ -12,9 +12,9 @@ const features = [
   },
   {
     number: "02",
-    title: "5X Quality Testing",
+    title: "8X Quality Testing",
     description:
-      "Five rounds of testing for every batch to maintain consistent quality.",
+      "Eight rounds of testing for every batch to maintain consistent quality.",
     icon: "/icons/network.json",
   },
   {

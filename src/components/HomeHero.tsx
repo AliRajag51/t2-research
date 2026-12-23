@@ -180,16 +180,16 @@ export default function HomeHero({ heroFeatures, children }: HomeHeroProps) {
         <div className="grid min-h-0 grid-cols-1 items-center lg:grid-cols-[0.88fr_1.12fr]">
           {/* Editorial Content */}
           <div className="hero-content relative z-10 flex min-w-0 flex-col items-center py-8 text-center lg:items-start lg:py-3 lg:text-left">
-            {/* Premium 5X Testing Badge */}
+            {/* Premium 8X Testing Badge */}
             <div data-aos="fade-up">
               <Link
                 href="/coa"
                 className="hero-testing-badge group relative isolate inline-flex items-center gap-3 overflow-hidden rounded-2xl border border-primary/20 bg-linear-to-br from-white via-accent-light to-primary/10 p-1.5 pr-4 shadow-[0_3px_12px_rgba(0,0,0,0.035)] transition-colors duration-500 hover:border-primary/40 sm:gap-4 sm:p-2 sm:pr-5"
               >
-                {/* 5X Highlight */}
+                {/* 8X Highlight */}
                 <span className="flex h-14 min-w-[74px] shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary/15 to-primary/5 px-2.5 sm:h-16 sm:min-w-[84px] sm:px-3">
                   <span className="inline-block bg-linear-to-br from-primary to-primary-dark bg-clip-text py-1 font-heading text-[42px] font-extrabold leading-[1.2] tracking-[-0.04em] text-transparent sm:text-[48px]">
-                    5X
+                    8X
                   </span>
                 </span>
 

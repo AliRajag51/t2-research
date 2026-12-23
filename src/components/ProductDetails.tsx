@@ -332,8 +332,8 @@ function Assurance({ product }: { product: Product }) {
   const rows = [
     {
       icon: ShieldCheck,
-      title: "5X Quality Testing",
-      description: "Five tests per batch.",
+      title: "8X Quality Testing",
+      description: "Eight tests per batch.",
     },
     {
       icon: FileCheck2,
@@ -676,7 +676,7 @@ export default function ProductDetails({ product }: { product: Product }) {
                 <div className="flex items-center gap-4 p-4">
                   <div className="shrink-0 border-r border-primary/15 pr-4">
                     <strong className="block font-heading text-3xl font-bold text-primary-dark">
-                      5X
+                      8X
                     </strong>
                     <span className="text-xs text-muted">Quality testing</span>
                   </div>
